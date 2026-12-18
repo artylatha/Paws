@@ -1,0 +1,35 @@
+# Step 1 of the two-step validation (proposal §8.2): automatic mapping of
+# ZAP alert plugin IDs to PAWS check IDs. Alerts with no mapping are written
+# to manual_review.csv for step 2 (a human decides, and records the decision
+# in manual_decisions.yaml).
+#
+# `param_is_session_cookie: true` = only count the alert when it concerns the
+# target's session cookie (e.g. PBSESSION), not some unrelated cookie.
+session_cookie: PBSESSION
+rules:
+  "10010": {check: SE-03, name: Cookie No HttpOnly Flag, param_is_session_cookie: true}
+  "10011": {check: SE-03, name: Cookie Without Secure Flag, param_is_session_cookie: true}
+  "10054": {check: SE-03, name: Cookie without SameSite Attribute, param_is_session_cookie: true}
+  "40013": {check: SE-01, name: Session Fixation}
+  # Access Control Testing add-on (only if you configure several users):
+  "10101": {check: AZ-03, name: Access Control Issue - Improper Authentication}
+  "10102": {check: REVIEW, name: Access Control Issue - Improper Authorization}
+# Alerts that are real web findings but outside the 27-check catalogue. They
+# are reported separately ("out-of-scope alerts") and never counted as TP/FP.
+out_of_catalogue:
+  - "10202"   # Absence of Anti-CSRF Tokens
+  - "10112"   # Session Management Response Identified (informational)
+  - "10111"   # Authentication Request Identified (informational)
+  - "10038"   # Content Security Policy header not set
+  - "10020"   # Anti-clickjacking header
+  - "10021"   # X-Content-Type-Options
+  - "10049"   # Storable and Cacheable Content
+  - "10015"   # Re-examine Cache-control Directives
+  - "10036"   # Server Leaks Version Information
+  - "10063"   # Permissions Policy Header Not Set
+  - "90004"   # Insufficient Site Isolation Against Spectre
+  - "10094"   # Base64 Disclosure
+  - "10096"   # Timestamp Disclosure
+  - "10104"   # User Agent Fuzzer
+  - "90033"   # Loosely Scoped Cookie
+  - "10109"   # Modern Web Application

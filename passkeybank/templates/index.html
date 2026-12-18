@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="hero"><h1>Banking without passwords</h1>
+<p>Create an account with a passkey: your fingerprint, face or device PIN is all you need.</p></div>
+<div class="grid">
+  <section class="card">
+    <h2>Create account</h2><p class="sub">Registers a new passkey on this device.</p>
+    <label for="su-username">Username</label><input id="su-username" placeholder="alice" autocomplete="username webauthn">
+    <label for="su-display">Display name</label><input id="su-display" placeholder="Alice Tan">
+    <label for="su-email">E-mail</label><input id="su-email" placeholder="alice@lab.test">
+    <button id="su-btn" onclick="doSignup()">Create passkey</button>
+    <div id="su-msg" class="msg"></div>
+  </section>
+  <section class="card">
+    <h2>Sign in</h2><p class="sub">Leave the username empty to pick a passkey from your device.</p>
+    <label for="li-username">Username (optional)</label><input id="li-username" placeholder="alice" autocomplete="username webauthn">
+    <button id="li-btn" onclick="doLogin()">Sign in with passkey</button>
+    <div id="li-msg" class="msg"></div>
+  </section>
+  <section class="card">
+    <h2>Lost your passkey?</h2><p class="sub">We will e-mail you a one-time recovery link.</p>
+    <label for="rc-email">E-mail</label><input id="rc-email" placeholder="alice@lab.test">
+    <button id="rc-btn" class="secondary" onclick="doRecoveryStart()">Send recovery link</button>
+    <div id="rc-msg" class="msg"></div>
+  </section>
+</div>
+{% endblock %}

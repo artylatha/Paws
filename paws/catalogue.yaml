@@ -1,0 +1,264 @@
+# PAWS check catalogue - FROZEN at milestone M1.
+# Run `python -m paws catalogue --hash` to print the SHA-256 of this file;
+# record it in the dissertation so examiners can verify the catalogue was
+# not tuned after the experiments.
+version: "1.0"
+categories:
+  PK: WebAuthn ceremony validation
+  CL: Credential lifecycle
+  AZ: API authorization
+  SE: Session management
+  RC: Account recovery
+
+checks:
+  # ------------------------------------------------------------------ PK
+  - id: PK-01
+    title: Registration challenges are single-use and expire
+    standards: [WebAuthn L3 §7.1 step 8, OWASP ASVS 5.0 V6]
+    oracles: [specification, state]
+    adversary: A4
+    endpoint: POST /api/credentials/verify
+    cvss: CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N
+    rationale: A captured registration challenge can be reused to attach further credentials.
+    remediation: Store the challenge server-side with a creation time, delete or mark it used
+      on the first verification attempt (success or failure) and reject it after the ceremony timeout.
+  - id: PK-02
+    title: Registration challenge is bound to the requesting session and user
+    standards: [WebAuthn L3 §7.1 step 8, OWASP ASVS 5.0 V6]
+    oracles: [specification, differential]
+    adversary: A2
+    endpoint: POST /api/credentials/verify
+    cvss: CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N
+    rationale: A challenge issued to one session can complete a ceremony in another session.
+    remediation: Keep the expected challenge in the server-side session (or key the challenge
+      store by session ID and user) and compare it with clientData.challenge.
+  - id: PK-03
+    title: Registration origin is checked against the RP's allowed origins
+    standards: [WebAuthn L3 §7.1 step 9]
+    oracles: [specification]
+    adversary: A4
+    endpoint: POST /api/signup/verify
+    cvss: CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N
+    rationale: Credentials created on a foreign origin are accepted, undermining phishing resistance.
+    remediation: Compare clientData.origin with an explicit allow-list of origins for the RP.
+  - id: PK-04
+    title: RP ID scope is verified during registration
+    standards: [WebAuthn L3 §7.1 step 13]
+    oracles: [specification]
+    adversary: A4
+    endpoint: POST /api/signup/verify
+    cvss: CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N
+    rationale: Credentials scoped to another RP ID are accepted.
+    remediation: Verify that authData.rpIdHash equals SHA-256 of the RP ID.
+  - id: PK-05
+    title: A credential ID already registered to another user is refused
+    standards: [WebAuthn L3 §7.1 step 26]
+    oracles: [specification, state]
+    adversary: A2
+    endpoint: POST /api/signup/verify
+    cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N
+    rationale: Credential IDs are public; accepting a duplicate lets an attacker overwrite a victim's credential.
+    remediation: Enforce a unique constraint on credential ID and reject the ceremony when it already exists.
+  - id: PK-06
+    title: Authentication challenges are single-use and expire
+    standards: [WebAuthn L3 §7.2 step 12, OWASP ASVS 5.0 V6]
+    oracles: [specification]
+    adversary: A3
+    endpoint: POST /api/login/verify
+    cvss: CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N
+    rationale: A captured assertion can be replayed to open new sessions (synced passkeys report signCount 0).
+    remediation: Consume the challenge on first use and enforce the ceremony timeout; do not rely on signCount.
+  - id: PK-07
+    title: Assertion signatures are verified with the stored public key
+    standards: [WebAuthn L3 §7.2 step 21]
+    oracles: [specification]
+    adversary: A4
+    endpoint: POST /api/login/verify
+    cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N
+    rationale: Anyone who knows a (public) credential ID can sign in without the private key.
+    remediation: Verify the signature over authenticatorData || SHA-256(clientDataJSON) with the stored COSE key.
+  - id: PK-08
+    title: Ceremony type and origin are verified during authentication
+    standards: [WebAuthn L3 §7.2 steps 11 and 13]
+    oracles: [specification]
+    adversary: A4
+    endpoint: POST /api/login/verify
+    cvss: CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N
+    rationale: Assertions produced for another origin or ceremony type are accepted (relay/phishing).
+    remediation: Require clientData.type == "webauthn.get" and an allow-listed origin.
+  - id: PK-09
+    title: User verification is enforced when the RP policy requires it
+    standards: [WebAuthn L3 §7.2 step 17, NIST SP 800-63B-4]
+    oracles: [specification, policy]
+    adversary: A4
+    endpoint: POST /api/login/verify
+    cvss: CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N
+    rationale: Without the UV flag the login is single-factor (possession only).
+    remediation: When userVerification is "required", reject assertions whose UV flag is not set.
+  - id: PK-10
+    title: The asserted credential belongs to the account being signed in
+    standards: [WebAuthn L3 §7.2 step 6, OWASP API2:2023]
+    oracles: [specification, state]
+    adversary: A2
+    endpoint: POST /api/login/verify
+    cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N
+    rationale: A user can sign in to any account with their own valid passkey (account takeover).
+    remediation: Derive the account from the stored credential owner (and userHandle), never from request fields.
+  # ------------------------------------------------------------------ CL
+  - id: CL-01
+    title: Users can add credentials only to their own account
+    standards: [OWASP ASVS 5.0 V8, OWASP API1:2023]
+    oracles: [state, differential]
+    adversary: A2
+    endpoint: POST /api/credentials/verify
+    cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N
+    rationale: An attacker plants their own passkey in a victim's account - a persistent backdoor.
+    remediation: Always bind new credentials to the authenticated session user; ignore client-supplied user IDs.
+  - id: CL-02
+    title: Users can delete or rename only their own credentials
+    standards: [OWASP ASVS 5.0 V8, OWASP API1:2023]
+    oracles: [state, differential]
+    adversary: A2
+    endpoint: DELETE /api/credentials/{credentialId}
+    cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N
+    rationale: Integrity and availability impact on another user's account (lockout, sabotage).
+    remediation: Load the credential by both credential ID and the authenticated user's ID; return 404 when
+      no match; add an ownership test to the regression suite.
+  - id: CL-03
+    title: Sensitive credential changes require recent re-authentication
+    standards: [OWASP ASVS 5.0 V6, NIST SP 800-63B-4]
+    oracles: [policy, state]
+    adversary: A3
+    endpoint: POST /api/credentials/options
+    cvss: CVSS:4.0/AV:N/AC:H/AT:P/PR:L/UI:N/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N
+    rationale: A hijacked, hours-old session can add or remove passkeys without the user being present.
+    remediation: Require a fresh WebAuthn assertion (step-up) within a short window before credential changes.
+  - id: CL-04
+    title: Removing the last credential cannot silently lock the user out
+    standards: [OWASP ASVS 5.0 V6]
+    oracles: [state]
+    adversary: A1
+    endpoint: DELETE /api/credentials/{credentialId}
+    cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:A/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N
+    rationale: The account becomes unusable until support-driven recovery.
+    remediation: Refuse to delete the last authenticator, or require a confirmed alternative first.
+  - id: CL-05
+    title: Removing a credential revokes sessions created with it
+    standards: [OWASP ASVS 5.0 V7, NIST SP 800-63B-4]
+    oracles: [state]
+    adversary: A3
+    endpoint: DELETE /api/credentials/{credentialId}
+    cvss: CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N
+    rationale: Removing a lost device's passkey does not evict the thief's session.
+    remediation: Record the credential used for each session and revoke those sessions when it is removed.
+  # ------------------------------------------------------------------ AZ
+  - id: AZ-01
+    title: Object-level access is enforced per user
+    standards: [OWASP API1:2023, OWASP ASVS 5.0 V8]
+    oracles: [differential]
+    adversary: A2
+    endpoint: GET /api/accounts/{id}
+    cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N
+    rationale: Any customer can read any other customer's account (BOLA).
+    remediation: Scope every object query by the authenticated user (WHERE id = ? AND owner = ?).
+  - id: AZ-02
+    title: Administrative functions are restricted to administrators
+    standards: [OWASP API5:2023, OWASP ASVS 5.0 V8]
+    oracles: [differential, state]
+    adversary: A2
+    endpoint: GET /api/admin/users
+    cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N
+    rationale: Customers can call staff functions (BFLA).
+    remediation: Enforce role checks centrally (deny by default) for every administrative route.
+  - id: AZ-03
+    title: Every protected endpoint requires authentication
+    standards: [OWASP API2:2023, OWASP ASVS 5.0 V8]
+    oracles: [differential]
+    adversary: A1
+    endpoint: GET /api/accounts/{id}/transactions
+    cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N
+    rationale: Unauthenticated callers can read protected data.
+    remediation: Apply authentication as a deny-by-default filter instead of per-handler decorators.
+  - id: AZ-04
+    title: Clients cannot set privileged properties (e.g. role)
+    standards: [OWASP API3:2023, OWASP ASVS 5.0 V8]
+    oracles: [state]
+    adversary: A2
+    endpoint: PATCH /api/me
+    cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N
+    rationale: Mass assignment lets a customer become an administrator.
+    remediation: Bind request bodies to an explicit allow-list DTO; never map privileged fields from input.
+  # ------------------------------------------------------------------ SE
+  - id: SE-01
+    title: Session identifier is renewed after passkey sign-in
+    standards: [OWASP ASVS 5.0 V7, OWASP WSTG-SESS-03]
+    oracles: [policy, state]
+    adversary: A3
+    endpoint: POST /api/login/verify
+    cvss: CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N
+    rationale: A pre-login session ID known to an attacker becomes an authenticated session (fixation).
+    remediation: Issue a new session identifier on every authentication and invalidate the old one.
+  - id: SE-02
+    title: Logout invalidates the session on the server
+    standards: [OWASP ASVS 5.0 V7, OWASP WSTG-SESS-06]
+    oracles: [state]
+    adversary: A3
+    endpoint: POST /api/logout
+    cvss: CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N
+    rationale: A copied session token keeps working after the user logs out.
+    remediation: Delete or revoke the server-side session record on logout, not only the cookie.
+  - id: SE-03
+    title: Session cookies carry Secure, HttpOnly and SameSite attributes
+    standards: [OWASP ASVS 5.0 V7, OWASP WSTG-SESS-02]
+    oracles: [policy]
+    adversary: A1
+    endpoint: POST /api/login/verify
+    cvss: CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N
+    rationale: Session tokens are exposed to script, plain-text transport and cross-site requests.
+    remediation: Set Secure; HttpOnly; SameSite=Lax (or Strict) on every session cookie.
+  - id: SE-04
+    title: Idle and absolute session timeouts are enforced
+    standards: [OWASP ASVS 5.0 V7, NIST SP 800-63B-4]
+    oracles: [policy, state]
+    adversary: A3
+    endpoint: GET /api/me
+    cvss: CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N
+    rationale: Abandoned or stolen sessions stay valid indefinitely.
+    remediation: Track last activity and creation time server-side; expire sessions on both limits.
+  # ------------------------------------------------------------------ RC
+  - id: RC-01
+    title: Recovery tokens are unpredictable and short-lived
+    standards: [OWASP ASVS 5.0 V6, NIST SP 800-63B-4]
+    oracles: [policy, state]
+    adversary: A5
+    endpoint: POST /api/recovery/start
+    cvss: CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N
+    rationale: Guessable or long-lived tokens let an attacker recover a victim's account.
+    remediation: Generate at least 128 bits from a CSPRNG and expire tokens within minutes.
+  - id: RC-02
+    title: Recovery tokens are single-use
+    standards: [OWASP ASVS 5.0 V6]
+    oracles: [state]
+    adversary: A5
+    endpoint: POST /api/recovery/verify
+    cvss: CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N
+    rationale: A leaked, already-used recovery link can be used again to bind attacker passkeys.
+    remediation: Mark the token consumed atomically on first successful use.
+  - id: RC-03
+    title: Recovery responses do not reveal whether an account exists
+    standards: [OWASP ASVS 5.0 V6, OWASP WSTG-ATHN-04]
+    oracles: [differential]
+    adversary: A1
+    endpoint: POST /api/recovery/start
+    cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N
+    rationale: Account enumeration supports targeted phishing and recovery attacks.
+    remediation: Return the same status and message for known and unknown addresses.
+  - id: RC-04
+    title: A recovery-bound passkey requires a valid token for that account and triggers session revocation
+    standards: [OWASP ASVS 5.0 V6, OWASP ASVS 5.0 V7]
+    oracles: [state]
+    adversary: A5
+    endpoint: POST /api/recovery/verify
+    cvss: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N
+    rationale: Any recovery token can bind a passkey to any account; old sessions survive recovery.
+    remediation: Derive the account solely from the token record and revoke all existing sessions on recovery.

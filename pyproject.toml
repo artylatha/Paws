@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paws-scanner"
+version = "1.0.0"
+description = "PAWS - Passkey-Aware Workflow Scanner, with the PasskeyBank labelled benchmark"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+dependencies = ["flask", "httpx", "cryptography", "cbor2", "PyYAML", "Jinja2", "cvss"]
+
+[project.optional-dependencies]
+eval = ["scipy", "matplotlib", "webauthn"]
+browser = ["playwright"]
+test = ["pytest"]
+
+[project.scripts]
+paws = "paws.cli:main"
+passkeybank = "passkeybank.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["paws*", "passkeybank*", "evaluation*", "baselines*", "transfer_target*"]
+
+[tool.setuptools.package-data]
+paws = ["catalogue.yaml", "reporting/templates/*.j2"]
+passkeybank = ["templates/*.html", "static/*", "openapi.json"]

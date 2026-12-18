@@ -1,0 +1,36 @@
+# PAWS as a CI security gate: SARIF lands in the Security > Code scanning tab
+# and the job fails (exit 1) when a finding of severity >= high appears.
+name: paws-scan
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build:
+          - {name: secure-baseline, flags: ""}
+          - {name: vulnerable-demo, flags: "CL-02,SE-02,PK-07"}   # shows the gate failing
+    continue-on-error: ${{ matrix.build.name == 'vulnerable-demo' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - name: Start the application under test
+        run: |
+          python -m passkeybank --port 8080 --flags "${{ matrix.build.flags }}" --quiet &
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/_lab/health && break; sleep 1; done
+      - name: PAWS scan
+        run: python -m paws scan --target targets/passkeybank.yaml --out results --fail-on high --no-color
+      - if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: results/paws-report.sarif
+          category: paws-${{ matrix.build.name }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: paws-report-${{ matrix.build.name }}, path: results/}

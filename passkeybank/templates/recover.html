@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %} - Recover{% endblock %}
+{% block nav %}<a href="/">Home</a>{% endblock %}
+{% block body %}
+<section class="card" style="max-width:520px"><h2>Register a new passkey</h2>
+<p class="sub">Your recovery link is valid once. Completing recovery signs out every other session.</p>
+<label for="rv-token">Recovery token</label><input id="rv-token">
+<button id="rv-btn" onclick="doRecoveryFinish()">Create new passkey</button><div id="rv-msg" class="msg"></div></section>
+<script>document.getElementById("rv-token").value = new URLSearchParams(location.search).get("token") || "";</script>
+{% endblock %}

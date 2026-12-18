@@ -1,0 +1,47 @@
+# Transfer-study target (RQ4): an independent passkey app built on py_webauthn.
+# Note what is MISSING compared with PasskeyBank: no lab hooks (no reset,
+# clock or mailbox), no admin, no recovery. PAWS reports those checks as N/A
+# instead of guessing.
+name: NotesVault
+adapter: paws.adapters.notesvault:NotesVaultAdapter
+base_url: http://localhost:8090
+origin: http://localhost:8090
+rp_id: localhost
+session_cookie: nv_session
+max_real_wait_seconds: 0          # never sleep for real; timeout checks become N/A
+
+safety:
+  allow_hosts: [localhost, 127.0.0.1, notesvault]
+
+capabilities: [signup, login, logout, credentials, accounts]
+
+policy:
+  user_verification: required
+  challenge_ttl_seconds: 60
+  cookie:
+    secure: true
+    httponly: true
+    samesite: [Lax, Strict]
+
+endpoints:
+  signup_options:         POST /auth/register/begin
+  signup_verify:          POST /auth/register/complete
+  login_options:          POST /auth/login/begin
+  login_verify:           POST /auth/login/complete
+  logout:                 POST /auth/logout
+  me:                     GET /me
+  list_credentials:       GET /passkeys
+  add_credential_options: POST /passkeys/add/begin
+  add_credential_verify:  POST /passkeys/add/complete
+  delete_credential:      DELETE /passkeys/{cred_id}
+  list_accounts:          GET /notes
+  get_account:            GET /notes/{acct_id}
+
+protected_endpoints:
+  - GET /me
+  - GET /passkeys
+  - GET /notes
+  - GET /notes/{acct_id}
+  - POST /passkeys/add/begin
+
+lab_hooks: {}

@@ -1,0 +1,45 @@
+# OWASP ZAP Automation Framework plan - "strongest fair setting" (proposal §8.2)
+# Rendered by run_zap_variants.py: {{TARGET}} and {{COOKIE}} are substituted.
+env:
+  contexts:
+    - name: passkeybank
+      urls: ["{{TARGET}}"]
+      includePaths: ["{{TARGET}}.*"]
+      excludePaths:
+        - "{{TARGET}}/_lab.*"          # lab fixture hooks are not part of the app
+        - "{{TARGET}}/api/logout"      # would kill the injected session mid-scan
+  parameters:
+    failOnError: false
+    progressToStdout: true
+jobs:
+  # Inject the authenticated session obtained by the PAWS harness. ZAP cannot
+  # perform a WebAuthn ceremony, so this keeps it from being penalised for an
+  # inability unrelated to its scanning logic.
+  - type: replacer
+    parameters: {deleteAllRules: true}
+    rules:
+      - description: inject passkey session
+        matchType: req_header
+        matchString: Cookie
+        replacementString: "PBSESSION={{COOKIE}}"
+  - type: openapi
+    parameters:
+      apiUrl: "{{TARGET}}/openapi.json"
+      targetUrl: "{{TARGET}}"
+      context: passkeybank
+  - type: spider
+    parameters: {context: passkeybank, url: "{{TARGET}}/", maxDuration: 3}
+  - type: spiderAjax
+    parameters: {context: passkeybank, url: "{{TARGET}}/dashboard", maxDuration: 3, browserId: firefox-headless}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 5}
+  - type: activeScan
+    parameters: {context: passkeybank, maxRuleDurationInMins: 2, maxScanDurationInMins: 20}
+    policyDefinition: {defaultStrength: medium, defaultThreshold: medium}
+  - type: passiveScan-wait
+    parameters: {maxDuration: 5}
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: /zap/wrk
+      reportFile: zap-report

@@ -1,0 +1,985 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "PasskeyBank API",
+  "version": "1.0.0",
+  "description": "Lab-only passkey banking API used as the PAWS benchmark."
+ },
+ "components": {
+  "securitySchemes": {
+   "session": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "PBSESSION"
+   }
+  }
+ },
+ "paths": {
+  "/api/signup/options": {
+   "post": {
+    "summary": "Begin passkey sign-up",
+    "tags": [
+     "ceremony"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "username": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         },
+         "display_name": {
+          "type": "string"
+         }
+        }
+       },
+       "example": {
+        "username": "alice",
+        "email": "alice@lab.test",
+        "display_name": "x"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/signup/verify": {
+   "post": {
+    "summary": "Finish passkey sign-up",
+    "tags": [
+     "ceremony"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "credential": {
+          "type": "object"
+         }
+        }
+       },
+       "example": {
+        "credential": "x"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/login/options": {
+   "post": {
+    "summary": "Begin passkey sign-in",
+    "tags": [
+     "ceremony"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "username": {
+          "type": "string"
+         }
+        }
+       },
+       "example": {
+        "username": "alice"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/login/verify": {
+   "post": {
+    "summary": "Finish passkey sign-in",
+    "tags": [
+     "ceremony"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "credential": {
+          "type": "object"
+         },
+         "username": {
+          "type": "string"
+         }
+        }
+       },
+       "example": {
+        "credential": "x",
+        "username": "alice"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/logout": {
+   "post": {
+    "summary": "Log out",
+    "tags": [
+     "session"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/api/reauth/options": {
+   "post": {
+    "summary": "Begin step-up re-authentication",
+    "tags": [
+     "ceremony"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/api/reauth/verify": {
+   "post": {
+    "summary": "Finish step-up re-authentication",
+    "tags": [
+     "ceremony"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "credential": {
+          "type": "object"
+         }
+        }
+       },
+       "example": {
+        "credential": "x"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/me": {
+   "get": {
+    "summary": "Current user",
+    "tags": [
+     "api"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   },
+   "patch": {
+    "summary": "Update profile",
+    "tags": [
+     "api"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "display_name": {
+          "type": "string"
+         },
+         "email": {
+          "type": "string"
+         }
+        }
+       },
+       "example": {
+        "display_name": "x",
+        "email": "alice@lab.test"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/credentials": {
+   "get": {
+    "summary": "List my passkeys",
+    "tags": [
+     "credentials"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/api/credentials/options": {
+   "post": {
+    "summary": "Begin adding a passkey",
+    "tags": [
+     "credentials"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/api/credentials/verify": {
+   "post": {
+    "summary": "Finish adding a passkey",
+    "tags": [
+     "credentials"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "credential": {
+          "type": "object"
+         },
+         "name": {
+          "type": "string"
+         }
+        }
+       },
+       "example": {
+        "credential": "x",
+        "name": "x"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/credentials/{cred_id}": {
+   "patch": {
+    "summary": "Rename passkey",
+    "tags": [
+     "credentials"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "name": {
+          "type": "string"
+         }
+        }
+       },
+       "example": {
+        "name": "x"
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "cred_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "example": "AAAA"
+     }
+    ]
+   },
+   "delete": {
+    "summary": "Delete passkey",
+    "tags": [
+     "credentials"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "cred_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string"
+      },
+      "example": "AAAA"
+     }
+    ]
+   }
+  },
+  "/api/accounts": {
+   "get": {
+    "summary": "List my accounts",
+    "tags": [
+     "banking"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/api/accounts/{acct_id}": {
+   "get": {
+    "summary": "Get account",
+    "tags": [
+     "banking"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "acct_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "example": 1
+     }
+    ]
+   }
+  },
+  "/api/accounts/{acct_id}/transactions": {
+   "get": {
+    "summary": "Account transactions",
+    "tags": [
+     "banking"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "acct_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "example": 1
+     }
+    ]
+   }
+  },
+  "/api/transfers": {
+   "post": {
+    "summary": "Transfer money",
+    "tags": [
+     "banking"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "from_account": {
+          "type": "integer"
+         },
+         "to_account": {
+          "type": "integer"
+         },
+         "amount": {
+          "type": "number"
+         }
+        }
+       },
+       "example": {
+        "from_account": 1,
+        "to_account": 1,
+        "amount": 10.0
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/admin/users": {
+   "get": {
+    "summary": "List all users (admin)",
+    "tags": [
+     "admin"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ]
+   }
+  },
+  "/api/admin/users/{uid}/lock": {
+   "post": {
+    "summary": "Lock a user (admin)",
+    "tags": [
+     "admin"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [
+     {
+      "session": []
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "locked": {
+          "type": "boolean"
+         }
+        }
+       },
+       "example": {
+        "locked": "x"
+       }
+      }
+     }
+    },
+    "parameters": [
+     {
+      "name": "uid",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer"
+      },
+      "example": 1
+     }
+    ]
+   }
+  },
+  "/api/recovery/start": {
+   "post": {
+    "summary": "Start account recovery",
+    "tags": [
+     "recovery"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "email": {
+          "type": "string"
+         }
+        }
+       },
+       "example": {
+        "email": "alice@lab.test"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/recovery/options": {
+   "post": {
+    "summary": "Begin recovery passkey registration",
+    "tags": [
+     "recovery"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string"
+         }
+        }
+       },
+       "example": {
+        "token": "x"
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/recovery/verify": {
+   "post": {
+    "summary": "Finish recovery",
+    "tags": [
+     "recovery"
+    ],
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Rejected"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    },
+    "security": [],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "object",
+        "properties": {
+         "token": {
+          "type": "string"
+         },
+         "credential": {
+          "type": "object"
+         }
+        }
+       },
+       "example": {
+        "token": "x",
+        "credential": "x"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

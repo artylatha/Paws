@@ -1,0 +1,37 @@
+# Isolated lab (proposal §7.2 "Docker Compose on an isolated network").
+#   FLAGS=CL-02,AZ-01 docker compose up -d passkeybank      # UI on http://localhost:8080
+#   docker compose run --rm paws                            # scan -> ./results/docker
+#   docker compose --profile zap run --rm zap ...           # ZAP baseline container
+services:
+  passkeybank:
+    build: .
+    command: ["python", "-m", "passkeybank", "--host", "0.0.0.0", "--port", "8080", "--show-flags"]
+    environment:
+      PASSKEYBANK_FLAGS: ${FLAGS:-}
+      PASSKEYBANK_EXTRA_ORIGINS: http://passkeybank:8080
+    ports: ["127.0.0.1:8080:8080"]          # loopback only - never expose the testbed
+    networks: [lab, ui]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8080/_lab/health')"]
+      interval: 3s
+      retries: 10
+
+  paws:
+    build: .
+    profiles: [scan]
+    depends_on: {passkeybank: {condition: service_healthy}}
+    command: ["python", "-m", "paws", "scan", "--target", "targets/passkeybank.yaml",
+              "--base-url", "http://passkeybank:8080", "--out", "/out", "--no-color"]
+    volumes: ["./results/docker:/out"]
+    networks: [lab]
+
+  zap:
+    image: zaproxy/zap-stable
+    profiles: [zap]
+    volumes: ["./results/zap/work:/zap/wrk:rw"]
+    networks: [lab]
+
+networks:
+  lab:
+    internal: true        # no route to the internet from the scanner network
+  ui: {}

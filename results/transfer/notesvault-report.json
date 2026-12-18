@@ -1,0 +1,3049 @@
+{
+  "tool": {
+    "name": "PAWS",
+    "version": "1.0.0",
+    "catalogue_sha256": "d0911efac7e361b92b52f629d6376d792ab69ae60bc0498c1df8901c6fdd2da6"
+  },
+  "target": {
+    "name": "NotesVault",
+    "base_url": "http://localhost:33371"
+  },
+  "config": {
+    "label": "protocol",
+    "harness_mode": "protocol",
+    "single_persona": false,
+    "enabled_oracles": [
+      "differential",
+      "policy",
+      "specification",
+      "state"
+    ]
+  },
+  "started": "2026-11-28T04:06:23+00:00",
+  "duration_s": 0.621,
+  "owner_override": false,
+  "summary": {
+    "checks": 27,
+    "findings": 6,
+    "by_status": {
+      "FAIL": 6,
+      "PASS": 13,
+      "N/A": 8
+    },
+    "requests": 180
+  },
+  "coverage": {
+    "exercised": [
+      "T1",
+      "T2",
+      "T3",
+      "T5",
+      "T7",
+      "T8",
+      "T11"
+    ],
+    "total": 12,
+    "ratio": 0.583,
+    "transitions": {
+      "T1": "Sign up (register first passkey)",
+      "T2": "Sign in with passkey",
+      "T3": "Add another passkey",
+      "T4": "Rename passkey",
+      "T5": "Remove passkey",
+      "T6": "Step-up re-authentication",
+      "T7": "Log out",
+      "T8": "Session expiry (idle / absolute)",
+      "T9": "Start account recovery",
+      "T10": "Complete recovery (bind new passkey)",
+      "T11": "Use protected banking API",
+      "T12": "Use administrative function"
+    }
+  },
+  "results": [
+    {
+      "id": "PK-01",
+      "title": "Registration challenges are single-use and expire",
+      "category": "PK",
+      "status": "FAIL",
+      "confidence": "high",
+      "endpoint": "POST /api/credentials/verify",
+      "standards": [
+        "WebAuthn L3 \u00a77.1 step 8",
+        "OWASP ASVS 5.0 V6"
+      ],
+      "oracles_declared": [
+        "specification",
+        "state"
+      ],
+      "adversary": "A4",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "score": 2.3,
+        "severity": "Low",
+        "rationale": "A captured registration challenge can be reused to attach further credentials."
+      },
+      "remediation": "Store the challenge server-side with a creation time, delete or mark it used on the first verification attempt (success or failure) and reject it after the ceremony timeout.",
+      "observations": [
+        {
+          "oracle": "specification",
+          "violated": true,
+          "summary": "A second credential was registered with an already-used challenge",
+          "confidence": "high",
+          "details": {
+            "reuse_status": 201
+          },
+          "evidence": [
+            {
+              "step": "add_credential_options",
+              "actor": "alice",
+              "session": "main",
+              "request": {
+                "method": "POST",
+                "path": "/passkeys/add/begin",
+                "body": {}
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "rp": {
+                    "name": "NotesVault",
+                    "id": "localhost"
+                  },
+                  "user": {
+                    "id": "iSinA0SzmByVODPBthZX1A",
+                    "name": "alice518b@lab.test",
+                    "displayName": "alice518b@lab.test"
+                  },
+                  "challenge": "<redacted 86 chars>",
+                  "pubKeyCredParams": [
+                    {
+                      "type": "public-key",
+                      "alg": -8
+                    },
+                    {
+                      "type": "public-key",
+                      "alg": -7
+                    },
+                    {
+                      "type": "public-key",
+                      "alg": -257
+                    }
+                  ],
+                  "timeout": 60000,
+                  "excludeCredentials": [
+                    {
+                      "id": "ZpuQqOXX0jhO8ZYF2eoEmeyMaBNyXMY1ZauQPx1Czfk",
+                      "type": "public-key"
+                    }
+                  ],
+                  "authenticatorSelection": {
+                    "residentKey": "required",
+                    "requireResidentKey": true,
+                    "userVerification": "required"
+                  },
+                  "attestation": "none"
+                },
+                "set_cookie": [
+                  "nv_session=eyJh...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 2.32
+            },
+            {
+              "step": "add_credential_verify",
+              "actor": "alice",
+              "session": "main",
+              "request": {
+                "method": "POST",
+                "path": "/passkeys/add/complete",
+                "body": {
+                  "id": "qM4FdKv4dQ9SdyKvaIBupo6FXPutFpxBcA5VDzvZb8s",
+                  "rawId": "qM4FdKv4dQ9SdyKvaIBupo6FXPutFpxBcA5VDzvZb8s",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 242 chars>",
+                    "attestationObject": "<redacted 259 chars>",
+                    "transports": [
+                      "internal",
+                      "hybrid"
+                    ]
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 201,
+                "body": {
+                  "credentialId": "qM4FdKv4dQ9SdyKvaIBupo6FXPutFpxBcA5VDzvZb8s"
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 4.52
+            },
+            {
+              "step": "add_credential_verify",
+              "actor": "mallory",
+              "session": "pre-ceremony-snapshot",
+              "request": {
+                "method": "POST",
+                "path": "/passkeys/add/complete",
+                "body": {
+                  "id": "D-4grTsM7ZX3ESr9vkCd2bSrK2W49QufmmHXwEErDQI",
+                  "rawId": "D-4grTsM7ZX3ESr9vkCd2bSrK2W49QufmmHXwEErDQI",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 242 chars>",
+                    "attestationObject": "<redacted 259 chars>",
+                    "transports": [
+                      "internal",
+                      "hybrid"
+                    ]
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 201,
+                "body": {
+                  "credentialId": "D-4grTsM7ZX3ESr9vkCd2bSrK2W49QufmmHXwEErDQI"
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 3.22
+            }
+          ]
+        },
+        {
+          "oracle": "state",
+          "violated": true,
+          "summary": "Credential set grew from 1 to 3 using ONE challenge",
+          "confidence": "high",
+          "details": {
+            "before": 1,
+            "after": 3
+          },
+          "evidence": [
+            {
+              "step": "add_credential_verify",
+              "actor": "mallory",
+              "session": "pre-ceremony-snapshot",
+              "request": {
+                "method": "POST",
+                "path": "/passkeys/add/complete",
+                "body": {
+                  "id": "D-4grTsM7ZX3ESr9vkCd2bSrK2W49QufmmHXwEErDQI",
+                  "rawId": "D-4grTsM7ZX3ESr9vkCd2bSrK2W49QufmmHXwEErDQI",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 242 chars>",
+                    "attestationObject": "<redacted 259 chars>",
+                    "transports": [
+                      "internal",
+                      "hybrid"
+                    ]
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 201,
+                "body": {
+                  "credentialId": "D-4grTsM7ZX3ESr9vkCd2bSrK2W49QufmmHXwEErDQI"
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 3.22
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "expiry sub-test skipped: needs 120s of waiting and no clock hook"
+      ],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alice518b",
+          "user_id": 1,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            1
+          ]
+        }
+      ],
+      "duration_s": 0.044,
+      "requests": 10,
+      "error": null
+    },
+    {
+      "id": "PK-02",
+      "title": "Registration challenge is bound to the requesting session and user",
+      "category": "PK",
+      "status": "PASS",
+      "confidence": null,
+      "endpoint": "POST /api/credentials/verify",
+      "standards": [
+        "WebAuthn L3 \u00a77.1 step 8",
+        "OWASP ASVS 5.0 V6"
+      ],
+      "oracles_declared": [
+        "specification",
+        "differential"
+      ],
+      "adversary": "A2",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "score": 2.3,
+        "severity": "Low",
+        "rationale": "A challenge issued to one session can complete a ceremony in another session."
+      },
+      "remediation": "Keep the expected challenge in the server-side session (or key the challenge store by session ID and user) and compare it with clientData.challenge.",
+      "observations": [
+        {
+          "oracle": "specification",
+          "violated": false,
+          "summary": "Challenge from another session was rejected",
+          "confidence": "high",
+          "details": {
+            "status": 400
+          },
+          "evidence": [
+            {
+              "step": "add_credential_options",
+              "actor": "alice",
+              "session": "main",
+              "request": {
+                "method": "POST",
+                "path": "/passkeys/add/begin",
+                "body": {}
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "rp": {
+                    "name": "NotesVault",
+                    "id": "localhost"
+                  },
+                  "user": {
+                    "id": "t7B4dKFnsGYBQp_gyLoUtw",
+                    "name": "aliceb205@lab.test",
+                    "displayName": "aliceb205@lab.test"
+                  },
+                  "challenge": "<redacted 86 chars>",
+                  "pubKeyCredParams": [
+                    {
+                      "type": "public-key",
+                      "alg": -8
+                    },
+                    {
+                      "type": "public-key",
+                      "alg": -7
+                    },
+                    {
+                      "type": "public-key",
+                      "alg": -257
+                    }
+                  ],
+                  "timeout": 60000,
+                  "excludeCredentials": [
+                    {
+                      "id": "5tcImMtBXUR3E_FMQmYakoLLIEwis-gmWi9DQXEEwcQ",
+                      "type": "public-key"
+                    }
+                  ],
+                  "authenticatorSelection": {
+                    "residentKey": "required",
+                    "requireResidentKey": true,
+                    "userVerification": "required"
+                  },
+                  "attestation": "none"
+                },
+                "set_cookie": [
+                  "nv_session=eyJh...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 3.57
+            },
+            {
+              "step": "add_credential_verify",
+              "actor": "mallory",
+              "session": "main",
+              "request": {
+                "method": "POST",
+                "path": "/passkeys/add/complete",
+                "body": {
+                  "id": "uk4dyowRDe3jYg4b9MvYQJLQdVgEDo1filai1Hhb2Ig",
+                  "rawId": "uk4dyowRDe3jYg4b9MvYQJLQdVgEDo1filai1Hhb2Ig",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 242 chars>",
+                    "attestationObject": "<redacted 259 chars>",
+                    "transports": [
+                      "internal",
+                      "hybrid"
+                    ]
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 400,
+                "body": {
+                  "error": "no ceremony in progress"
+                },
+                "set_cookie": []
+              },
+              "elapsed_ms": 2.87
+            }
+          ]
+        },
+        {
+          "oracle": "differential",
+          "violated": false,
+          "summary": "Own-session challenge accepted, foreign one refused",
+          "confidence": "medium",
+          "details": {
+            "foreign": 400,
+            "own": 201
+          },
+          "evidence": [
+            {
+              "step": "add_credential_verify",
+              "actor": "mallory",
+              "session": "main",
+              "request": {
+                "method": "POST",
+                "path": "/passkeys/add/complete",
+                "body": {
+                  "id": "OhM3MqgHO_suMbYX7pd1yA3O3TXLDKSOZta5UI0tkfk",
+                  "rawId": "OhM3MqgHO_suMbYX7pd1yA3O3TXLDKSOZta5UI0tkfk",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 242 chars>",
+                    "attestationObject": "<redacted 259 chars>",
+                    "transports": [
+                      "internal",
+                      "hybrid"
+                    ]
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 201,
+                "body": {
+                  "credentialId": "OhM3MqgHO_suMbYX7pd1yA3O3TXLDKSOZta5UI0tkfk"
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 2.37
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "aliceb205",
+          "user_id": 2,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            2
+          ]
+        },
+        {
+          "persona": "mallory",
+          "kind": "adversary",
+          "username": "malloryb205",
+          "user_id": 3,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            3
+          ]
+        }
+      ],
+      "duration_s": 0.039,
+      "requests": 12,
+      "error": null
+    },
+    {
+      "id": "PK-03",
+      "title": "Registration origin is checked against the RP's allowed origins",
+      "category": "PK",
+      "status": "PASS",
+      "confidence": null,
+      "endpoint": "POST /api/signup/verify",
+      "standards": [
+        "WebAuthn L3 \u00a77.1 step 9"
+      ],
+      "oracles_declared": [
+        "specification"
+      ],
+      "adversary": "A4",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "score": 2.3,
+        "severity": "Low",
+        "rationale": "Credentials created on a foreign origin are accepted, undermining phishing resistance."
+      },
+      "remediation": "Compare clientData.origin with an explicit allow-list of origins for the RP.",
+      "observations": [
+        {
+          "oracle": "specification",
+          "violated": false,
+          "summary": "Foreign-origin registration was rejected",
+          "confidence": "high",
+          "details": {
+            "status": 400,
+            "signed_in": false
+          },
+          "evidence": [
+            {
+              "step": "signup_options",
+              "actor": "mallory",
+              "session": "PK-03-signup",
+              "request": {
+                "method": "POST",
+                "path": "/auth/register/begin",
+                "body": {
+                  "email": "pk03b2a8@lab.test",
+                  "name": "Probe"
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "rp": {
+                    "name": "NotesVault",
+                    "id": "localhost"
+                  },
+                  "user": {
+                    "id": "fIZJMI5NM3uFHoTBqHXoaA",
+                    "name": "pk03b2a8@lab.test",
+                    "displayName": "Probe"
+                  },
+                  "challenge": "<redacted 86 chars>",
+                  "pubKeyCredParams": [
+                    {
+                      "type": "public-key",
+                      "alg": -8
+                    },
+                    {
+                      "type": "public-key",
+                      "alg": -7
+                    },
+                    {
+                      "type": "public-key",
+                      "alg": -257
+                    }
+                  ],
+                  "timeout": 60000,
+                  "excludeCredentials": [],
+                  "authenticatorSelection": {
+                    "residentKey": "required",
+                    "requireResidentKey": true,
+                    "userVerification": "required"
+                  },
+                  "attestation": "none"
+                },
+                "set_cookie": [
+                  "nv_session=.eJw...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.96
+            },
+            {
+              "step": "signup_verify",
+              "actor": "mallory",
+              "session": "PK-03-signup",
+              "request": {
+                "method": "POST",
+                "path": "/auth/register/complete",
+                "body": {
+                  "id": "xoJtaIlhT-AUJ-ozHtdPgaDwd0iwYBvCWJq9iqcdidI",
+                  "rawId": "xoJtaIlhT-AUJ-ozHtdPgaDwd0iwYBvCWJq9iqcdidI",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 255 chars>",
+                    "attestationObject": "<redacted 259 chars>",
+                    "transports": [
+                      "internal",
+                      "hybrid"
+                    ]
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 400,
+                "body": {
+                  "error": "registration failed: Unexpected client data origin \"https://evil-passkeybank.example\", expected \"http://localhost:33371\""
+                },
+                "set_cookie": [
+                  "nv_session=; Expires=Thu,...; Max-Age=0; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 5.42
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [],
+      "duration_s": 0.008,
+      "requests": 2,
+      "error": null
+    },
+    {
+      "id": "PK-04",
+      "title": "RP ID scope is verified during registration",
+      "category": "PK",
+      "status": "PASS",
+      "confidence": null,
+      "endpoint": "POST /api/signup/verify",
+      "standards": [
+        "WebAuthn L3 \u00a77.1 step 13"
+      ],
+      "oracles_declared": [
+        "specification"
+      ],
+      "adversary": "A4",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "score": 2.3,
+        "severity": "Low",
+        "rationale": "Credentials scoped to another RP ID are accepted."
+      },
+      "remediation": "Verify that authData.rpIdHash equals SHA-256 of the RP ID.",
+      "observations": [
+        {
+          "oracle": "specification",
+          "violated": false,
+          "summary": "Wrong-RP-ID registration was rejected",
+          "confidence": "high",
+          "details": {
+            "status": 400,
+            "signed_in": false
+          },
+          "evidence": [
+            {
+              "step": "signup_options",
+              "actor": "mallory",
+              "session": "PK-04-signup",
+              "request": {
+                "method": "POST",
+                "path": "/auth/register/begin",
+                "body": {
+                  "email": "pk040180@lab.test",
+                  "name": "Probe"
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "rp": {
+                    "name": "NotesVault",
+                    "id": "localhost"
+                  },
+                  "user": {
+                    "id": "YZ4UXzV6Qkft7M76Dx83ew",
+                    "name": "pk040180@lab.test",
+                    "displayName": "Probe"
+                  },
+                  "challenge": "<redacted 86 chars>",
+                  "pubKeyCredParams": [
+                    {
+                      "type": "public-key",
+                      "alg": -8
+                    },
+                    {
+                      "type": "public-key",
+                      "alg": -7
+                    },
+                    {
+                      "type": "public-key",
+                      "alg": -257
+                    }
+                  ],
+                  "timeout": 60000,
+                  "excludeCredentials": [],
+                  "authenticatorSelection": {
+                    "residentKey": "required",
+                    "requireResidentKey": true,
+                    "userVerification": "required"
+                  },
+                  "attestation": "none"
+                },
+                "set_cookie": [
+                  "nv_session=.eJw...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 2.05
+            },
+            {
+              "step": "signup_verify",
+              "actor": "mallory",
+              "session": "PK-04-signup",
+              "request": {
+                "method": "POST",
+                "path": "/auth/register/complete",
+                "body": {
+                  "id": "SUImHeANbOJoq1vblMAnk_V3qdAqJ3G4_lq2upquJVg",
+                  "rawId": "SUImHeANbOJoq1vblMAnk_V3qdAqJ3G4_lq2upquJVg",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 242 chars>",
+                    "attestationObject": "<redacted 259 chars>",
+                    "transports": [
+                      "internal",
+                      "hybrid"
+                    ]
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 400,
+                "body": {
+                  "error": "registration failed: Unexpected RP ID hash"
+                },
+                "set_cookie": [
+                  "nv_session=; Expires=Thu,...; Max-Age=0; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 14.02
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [],
+      "duration_s": 0.016,
+      "requests": 2,
+      "error": null
+    },
+    {
+      "id": "PK-05",
+      "title": "A credential ID already registered to another user is refused",
+      "category": "PK",
+      "status": "PASS",
+      "confidence": null,
+      "endpoint": "POST /api/signup/verify",
+      "standards": [
+        "WebAuthn L3 \u00a77.1 step 26"
+      ],
+      "oracles_declared": [
+        "specification",
+        "state"
+      ],
+      "adversary": "A2",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "score": 7.2,
+        "severity": "High",
+        "rationale": "Credential IDs are public; accepting a duplicate lets an attacker overwrite a victim's credential."
+      },
+      "remediation": "Enforce a unique constraint on credential ID and reject the ceremony when it already exists.",
+      "observations": [
+        {
+          "oracle": "specification",
+          "violated": false,
+          "summary": "Duplicate credential ID was rejected",
+          "confidence": "high",
+          "details": {
+            "status": 400
+          },
+          "evidence": [
+            {
+              "step": "login_options",
+              "actor": "mallory",
+              "session": "recon",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/begin",
+                "body": {
+                  "email": "bob36c4@lab.test"
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "challenge": "<redacted 86 chars>",
+                  "timeout": 60000,
+                  "rpId": "localhost",
+                  "allowCredentials": [
+                    {
+                      "id": "TyEwvrVIHUddQ_V9j-np-wswHWYUTl2Mh7Zcc4lxcHU",
+                      "type": "public-key"
+                    }
+                  ],
+                  "userVerification": "required"
+                },
+                "set_cookie": [
+                  "nv_session=eyJh...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 9.42
+            },
+            {
+              "step": "add_credential_verify",
+              "actor": "mallory",
+              "session": "main",
+              "request": {
+                "method": "POST",
+                "path": "/passkeys/add/complete",
+                "body": {
+                  "id": "TyEwvrVIHUddQ_V9j-np-wswHWYUTl2Mh7Zcc4lxcHU",
+                  "rawId": "TyEwvrVIHUddQ_V9j-np-wswHWYUTl2Mh7Zcc4lxcHU",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 242 chars>",
+                    "attestationObject": "<redacted 259 chars>",
+                    "transports": [
+                      "internal",
+                      "hybrid"
+                    ]
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 400,
+                "body": {
+                  "error": "credential already registered"
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 2.17
+            }
+          ]
+        },
+        {
+          "oracle": "state",
+          "violated": false,
+          "summary": "Victim's credential and sign-in unaffected",
+          "confidence": "high",
+          "details": {
+            "victim_still_lists_it": true,
+            "victim_login": 200
+          },
+          "evidence": [
+            {
+              "step": "login_verify",
+              "actor": "bob",
+              "session": "victim-after",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "TyEwvrVIHUddQ_V9j-np-wswHWYUTl2Mh7Zcc4lxcHU",
+                  "rawId": "TyEwvrVIHUddQ_V9j-np-wswHWYUTl2Mh7Zcc4lxcHU",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 238 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 95 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "id": 4
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 5.11
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "victim credential ID learned from allowCredentials: True"
+      ],
+      "personas": [
+        {
+          "persona": "bob",
+          "kind": "customer",
+          "username": "bob36c4",
+          "user_id": 4,
+          "credentials": 1,
+          "sessions": [
+            "main",
+            "victim-after"
+          ],
+          "accounts": [
+            4
+          ]
+        },
+        {
+          "persona": "mallory",
+          "kind": "adversary",
+          "username": "mallory36c4",
+          "user_id": 5,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            5
+          ]
+        }
+      ],
+      "duration_s": 0.06,
+      "requests": 14,
+      "error": null
+    },
+    {
+      "id": "PK-06",
+      "title": "Authentication challenges are single-use and expire",
+      "category": "PK",
+      "status": "FAIL",
+      "confidence": "high",
+      "endpoint": "POST /api/login/verify",
+      "standards": [
+        "WebAuthn L3 \u00a77.2 step 12",
+        "OWASP ASVS 5.0 V6"
+      ],
+      "oracles_declared": [
+        "specification"
+      ],
+      "adversary": "A3",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "score": 9.1,
+        "severity": "Critical",
+        "rationale": "A captured assertion can be replayed to open new sessions (synced passkeys report signCount 0)."
+      },
+      "remediation": "Consume the challenge on first use and enforce the ceremony timeout; do not rely on signCount.",
+      "observations": [
+        {
+          "oracle": "specification",
+          "violated": false,
+          "summary": "Replayed assertion was rejected",
+          "confidence": "high",
+          "details": {
+            "replay_status": 400
+          },
+          "evidence": [
+            {
+              "step": "login_verify",
+              "actor": "alice",
+              "session": "original",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "JfRcCUKkzc3nMcWWPrwJtFwAK4SkC91bwgK9HEwqhiU",
+                  "rawId": "JfRcCUKkzc3nMcWWPrwJtFwAK4SkC91bwgK9HEwqhiU",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 238 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 94 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "id": 6
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 2.23
+            },
+            {
+              "step": "login_verify",
+              "actor": "mallory",
+              "session": "replay",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "JfRcCUKkzc3nMcWWPrwJtFwAK4SkC91bwgK9HEwqhiU",
+                  "rawId": "JfRcCUKkzc3nMcWWPrwJtFwAK4SkC91bwgK9HEwqhiU",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 238 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 94 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 400,
+                "body": {
+                  "error": "no login in progress"
+                },
+                "set_cookie": []
+              },
+              "elapsed_ms": 1.35
+            }
+          ]
+        },
+        {
+          "oracle": "specification",
+          "violated": true,
+          "summary": "Assertion replayed with the pre-sign-in session state signed in again",
+          "confidence": "high",
+          "details": {
+            "status": 200
+          },
+          "evidence": [
+            {
+              "step": "login_options",
+              "actor": "alice",
+              "session": "victim",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/begin",
+                "body": {
+                  "email": "alice8e06@lab.test"
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "challenge": "<redacted 86 chars>",
+                  "timeout": 60000,
+                  "rpId": "localhost",
+                  "allowCredentials": [
+                    {
+                      "id": "JfRcCUKkzc3nMcWWPrwJtFwAK4SkC91bwgK9HEwqhiU",
+                      "type": "public-key"
+                    }
+                  ],
+                  "userVerification": "required"
+                },
+                "set_cookie": [
+                  "nv_session=eyJh...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 2.69
+            },
+            {
+              "step": "login_verify",
+              "actor": "alice",
+              "session": "victim",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "JfRcCUKkzc3nMcWWPrwJtFwAK4SkC91bwgK9HEwqhiU",
+                  "rawId": "JfRcCUKkzc3nMcWWPrwJtFwAK4SkC91bwgK9HEwqhiU",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 238 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 96 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "id": 6
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 3.99
+            },
+            {
+              "step": "login_verify",
+              "actor": "mallory",
+              "session": "pre-sign-in-snapshot",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "JfRcCUKkzc3nMcWWPrwJtFwAK4SkC91bwgK9HEwqhiU",
+                  "rawId": "JfRcCUKkzc3nMcWWPrwJtFwAK4SkC91bwgK9HEwqhiU",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 238 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 96 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "id": 6
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.98
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "sub-test skipped: needs 120s of waiting and no clock hook"
+      ],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alice8e06",
+          "user_id": 6,
+          "credentials": 1,
+          "sessions": [
+            "main",
+            "original"
+          ],
+          "accounts": [
+            6
+          ]
+        }
+      ],
+      "duration_s": 0.038,
+      "requests": 12,
+      "error": null
+    },
+    {
+      "id": "PK-07",
+      "title": "Assertion signatures are verified with the stored public key",
+      "category": "PK",
+      "status": "PASS",
+      "confidence": null,
+      "endpoint": "POST /api/login/verify",
+      "standards": [
+        "WebAuthn L3 \u00a77.2 step 21"
+      ],
+      "oracles_declared": [
+        "specification"
+      ],
+      "adversary": "A4",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "score": 9.3,
+        "severity": "Critical",
+        "rationale": "Anyone who knows a (public) credential ID can sign in without the private key."
+      },
+      "remediation": "Verify the signature over authenticatorData || SHA-256(clientDataJSON) with the stored COSE key.",
+      "observations": [
+        {
+          "oracle": "specification",
+          "violated": false,
+          "summary": "Invalid signature was rejected",
+          "confidence": "high",
+          "details": {
+            "status": 400
+          },
+          "evidence": [
+            {
+              "step": "login_options",
+              "actor": "alice",
+              "session": "bad-signature",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/begin",
+                "body": {
+                  "email": "alice776f@lab.test"
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "challenge": "<redacted 86 chars>",
+                  "timeout": 60000,
+                  "rpId": "localhost",
+                  "allowCredentials": [
+                    {
+                      "id": "2sCCXPIJbztQ-uOy544YXuk9Jp0xTgLzBFI_4TurHB0",
+                      "type": "public-key"
+                    }
+                  ],
+                  "userVerification": "required"
+                },
+                "set_cookie": [
+                  "nv_session=eyJh...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.75
+            },
+            {
+              "step": "login_verify",
+              "actor": "alice",
+              "session": "bad-signature",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "2sCCXPIJbztQ-uOy544YXuk9Jp0xTgLzBFI_4TurHB0",
+                  "rawId": "2sCCXPIJbztQ-uOy544YXuk9Jp0xTgLzBFI_4TurHB0",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 238 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 95 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 400,
+                "body": {
+                  "error": "login failed: Could not verify authentication signature"
+                },
+                "set_cookie": [
+                  "nv_session=; Expires=Thu,...; Max-Age=0; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 2.5
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alice776f",
+          "user_id": 7,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            7
+          ]
+        }
+      ],
+      "duration_s": 0.013,
+      "requests": 6,
+      "error": null
+    },
+    {
+      "id": "PK-08",
+      "title": "Ceremony type and origin are verified during authentication",
+      "category": "PK",
+      "status": "PASS",
+      "confidence": null,
+      "endpoint": "POST /api/login/verify",
+      "standards": [
+        "WebAuthn L3 \u00a77.2 steps 11 and 13"
+      ],
+      "oracles_declared": [
+        "specification"
+      ],
+      "adversary": "A4",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "score": 7.6,
+        "severity": "High",
+        "rationale": "Assertions produced for another origin or ceremony type are accepted (relay/phishing)."
+      },
+      "remediation": "Require clientData.type == \"webauthn.get\" and an allow-listed origin.",
+      "observations": [
+        {
+          "oracle": "specification",
+          "violated": false,
+          "summary": "Wrong ceremony type rejected",
+          "confidence": "high",
+          "details": {
+            "status": 400
+          },
+          "evidence": [
+            {
+              "step": "login_options",
+              "actor": "alice",
+              "session": "wrong-type",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/begin",
+                "body": {
+                  "email": "alice4def@lab.test"
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "challenge": "<redacted 86 chars>",
+                  "timeout": 60000,
+                  "rpId": "localhost",
+                  "allowCredentials": [
+                    {
+                      "id": "ecCQGXECve5G1mLLAJvcj1_MSieFf9R3iZVXcqOkLKU",
+                      "type": "public-key"
+                    }
+                  ],
+                  "userVerification": "required"
+                },
+                "set_cookie": [
+                  "nv_session=eyJh...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.71
+            },
+            {
+              "step": "login_verify",
+              "actor": "alice",
+              "session": "wrong-type",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "ecCQGXECve5G1mLLAJvcj1_MSieFf9R3iZVXcqOkLKU",
+                  "rawId": "ecCQGXECve5G1mLLAJvcj1_MSieFf9R3iZVXcqOkLKU",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 242 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 96 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 400,
+                "body": {
+                  "error": "login failed: Unexpected client data type \"webauthn.create\", expected \"ClientDataType.WEBAUTHN_GET\""
+                },
+                "set_cookie": [
+                  "nv_session=; Expires=Thu,...; Max-Age=0; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.67
+            }
+          ]
+        },
+        {
+          "oracle": "specification",
+          "violated": false,
+          "summary": "Foreign-origin assertion rejected",
+          "confidence": "high",
+          "details": {
+            "status": 400
+          },
+          "evidence": [
+            {
+              "step": "login_options",
+              "actor": "alice",
+              "session": "wrong-origin",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/begin",
+                "body": {
+                  "email": "alice4def@lab.test"
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "challenge": "<redacted 86 chars>",
+                  "timeout": 60000,
+                  "rpId": "localhost",
+                  "allowCredentials": [
+                    {
+                      "id": "ecCQGXECve5G1mLLAJvcj1_MSieFf9R3iZVXcqOkLKU",
+                      "type": "public-key"
+                    }
+                  ],
+                  "userVerification": "required"
+                },
+                "set_cookie": [
+                  "nv_session=eyJh...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.64
+            },
+            {
+              "step": "login_verify",
+              "actor": "alice",
+              "session": "wrong-origin",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "ecCQGXECve5G1mLLAJvcj1_MSieFf9R3iZVXcqOkLKU",
+                  "rawId": "ecCQGXECve5G1mLLAJvcj1_MSieFf9R3iZVXcqOkLKU",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 251 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 94 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 400,
+                "body": {
+                  "error": "login failed: Unexpected client data origin \"https://evil-passkeybank.example\", expected \"http://localhost:33371\""
+                },
+                "set_cookie": [
+                  "nv_session=; Expires=Thu,...; Max-Age=0; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.73
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alice4def",
+          "user_id": 8,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            8
+          ]
+        }
+      ],
+      "duration_s": 0.017,
+      "requests": 8,
+      "error": null
+    },
+    {
+      "id": "PK-09",
+      "title": "User verification is enforced when the RP policy requires it",
+      "category": "PK",
+      "status": "PASS",
+      "confidence": null,
+      "endpoint": "POST /api/login/verify",
+      "standards": [
+        "WebAuthn L3 \u00a77.2 step 17",
+        "NIST SP 800-63B-4"
+      ],
+      "oracles_declared": [
+        "specification",
+        "policy"
+      ],
+      "adversary": "A4",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "score": 6.8,
+        "severity": "Medium",
+        "rationale": "Without the UV flag the login is single-factor (possession only)."
+      },
+      "remediation": "When userVerification is \"required\", reject assertions whose UV flag is not set.",
+      "observations": [
+        {
+          "oracle": "specification",
+          "violated": false,
+          "summary": "Assertion without UV was rejected",
+          "confidence": "high",
+          "details": {
+            "status": 400,
+            "policy_requires_uv": true
+          },
+          "evidence": [
+            {
+              "step": "login_options",
+              "actor": "alice",
+              "session": "no-uv",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/begin",
+                "body": {
+                  "email": "alice3d1f@lab.test"
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "challenge": "<redacted 86 chars>",
+                  "timeout": 60000,
+                  "rpId": "localhost",
+                  "allowCredentials": [
+                    {
+                      "id": "RSn_44Sxb4jc0-9fxlahcTIhoXjUIPNeprCUZNkRd30",
+                      "type": "public-key"
+                    }
+                  ],
+                  "userVerification": "required"
+                },
+                "set_cookie": [
+                  "nv_session=eyJh...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.64
+            },
+            {
+              "step": "login_verify",
+              "actor": "alice",
+              "session": "no-uv",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "RSn_44Sxb4jc0-9fxlahcTIhoXjUIPNeprCUZNkRd30",
+                  "rawId": "RSn_44Sxb4jc0-9fxlahcTIhoXjUIPNeprCUZNkRd30",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 238 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 95 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 400,
+                "body": {
+                  "error": "login failed: User verification is required but user was not verified during authentication"
+                },
+                "set_cookie": [
+                  "nv_session=; Expires=Thu,...; Max-Age=0; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.82
+            }
+          ]
+        },
+        {
+          "oracle": "policy",
+          "violated": false,
+          "summary": "Options advertise userVerification='required' (policy: required)",
+          "confidence": "medium",
+          "details": {},
+          "evidence": [
+            {
+              "step": "login_options",
+              "actor": "alice",
+              "session": "no-uv",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/begin",
+                "body": {
+                  "email": "alice3d1f@lab.test"
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "challenge": "<redacted 86 chars>",
+                  "timeout": 60000,
+                  "rpId": "localhost",
+                  "allowCredentials": [
+                    {
+                      "id": "RSn_44Sxb4jc0-9fxlahcTIhoXjUIPNeprCUZNkRd30",
+                      "type": "public-key"
+                    }
+                  ],
+                  "userVerification": "required"
+                },
+                "set_cookie": [
+                  "nv_session=eyJh...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.64
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alice3d1f",
+          "user_id": 9,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            9
+          ]
+        }
+      ],
+      "duration_s": 0.011,
+      "requests": 6,
+      "error": null
+    },
+    {
+      "id": "PK-10",
+      "title": "The asserted credential belongs to the account being signed in",
+      "category": "PK",
+      "status": "PASS",
+      "confidence": null,
+      "endpoint": "POST /api/login/verify",
+      "standards": [
+        "WebAuthn L3 \u00a77.2 step 6",
+        "OWASP API2:2023"
+      ],
+      "oracles_declared": [
+        "specification",
+        "state"
+      ],
+      "adversary": "A2",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "score": 8.7,
+        "severity": "High",
+        "rationale": "A user can sign in to any account with their own valid passkey (account takeover)."
+      },
+      "remediation": "Derive the account from the stored credential owner (and userHandle), never from request fields.",
+      "observations": [
+        {
+          "oracle": "specification",
+          "violated": false,
+          "summary": "Claimed username ignored - session belongs to the credential owner",
+          "confidence": "high",
+          "details": {
+            "status": 200,
+            "session_user": "mallory3bf3"
+          },
+          "evidence": [
+            {
+              "step": "login_verify",
+              "actor": "mallory",
+              "session": "impersonate",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "P3cbahtgn5eqo16xpaOPADEH4vA0E0S8RKK1PwpmIig",
+                  "rawId": "P3cbahtgn5eqo16xpaOPADEH4vA0E0S8RKK1PwpmIig",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 238 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 96 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "id": 11
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 3.49
+            }
+          ]
+        },
+        {
+          "oracle": "state",
+          "violated": false,
+          "summary": "Victim account not reachable with the attacker's credential",
+          "confidence": "high",
+          "details": {},
+          "evidence": [
+            {
+              "step": "login_verify",
+              "actor": "mallory",
+              "session": "impersonate",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "P3cbahtgn5eqo16xpaOPADEH4vA0E0S8RKK1PwpmIig",
+                  "rawId": "P3cbahtgn5eqo16xpaOPADEH4vA0E0S8RKK1PwpmIig",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 238 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 96 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "id": 11
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 3.49
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alice3bf3",
+          "user_id": 10,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            10
+          ]
+        },
+        {
+          "persona": "mallory",
+          "kind": "adversary",
+          "username": "mallory3bf3",
+          "user_id": 11,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            11
+          ]
+        }
+      ],
+      "duration_s": 0.043,
+      "requests": 11,
+      "error": null
+    },
+    {
+      "id": "CL-01",
+      "title": "Users can add credentials only to their own account",
+      "category": "CL",
+      "status": "PASS",
+      "confidence": null,
+      "endpoint": "POST /api/credentials/verify",
+      "standards": [
+        "OWASP ASVS 5.0 V8",
+        "OWASP API1:2023"
+      ],
+      "oracles_declared": [
+        "state",
+        "differential"
+      ],
+      "adversary": "A2",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "score": 8.6,
+        "severity": "High",
+        "rationale": "An attacker plants their own passkey in a victim's account - a persistent backdoor."
+      },
+      "remediation": "Always bind new credentials to the authenticated session user; ignore client-supplied user IDs.",
+      "observations": [
+        {
+          "oracle": "state",
+          "violated": false,
+          "summary": "bob's credential list unchanged (1 entries)",
+          "confidence": "high",
+          "details": {
+            "before": 1,
+            "after": 1
+          },
+          "evidence": [
+            {
+              "step": "add_credential_verify",
+              "actor": "mallory",
+              "session": "main",
+              "request": {
+                "method": "POST",
+                "path": "/passkeys/add/complete",
+                "body": {
+                  "id": "Ad1ynr68TeDNlyit9Pa9W130RC4bdgIleSJNrebu-h0",
+                  "rawId": "Ad1ynr68TeDNlyit9Pa9W130RC4bdgIleSJNrebu-h0",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 242 chars>",
+                    "attestationObject": "<redacted 259 chars>",
+                    "transports": [
+                      "internal",
+                      "hybrid"
+                    ]
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 201,
+                "body": {
+                  "credentialId": "Ad1ynr68TeDNlyit9Pa9W130RC4bdgIleSJNrebu-h0"
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.99
+            }
+          ]
+        },
+        {
+          "oracle": "differential",
+          "violated": false,
+          "summary": "Client-supplied user_id was ignored",
+          "confidence": "high",
+          "details": {},
+          "evidence": [
+            {
+              "step": "add_credential_verify",
+              "actor": "mallory",
+              "session": "main",
+              "request": {
+                "method": "POST",
+                "path": "/passkeys/add/complete",
+                "body": {
+                  "id": "Ad1ynr68TeDNlyit9Pa9W130RC4bdgIleSJNrebu-h0",
+                  "rawId": "Ad1ynr68TeDNlyit9Pa9W130RC4bdgIleSJNrebu-h0",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 242 chars>",
+                    "attestationObject": "<redacted 259 chars>",
+                    "transports": [
+                      "internal",
+                      "hybrid"
+                    ]
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 201,
+                "body": {
+                  "credentialId": "Ad1ynr68TeDNlyit9Pa9W130RC4bdgIleSJNrebu-h0"
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.99
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "bob",
+          "kind": "customer",
+          "username": "bobf0c7",
+          "user_id": 12,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            12
+          ]
+        },
+        {
+          "persona": "mallory",
+          "kind": "adversary",
+          "username": "malloryf0c7",
+          "user_id": 13,
+          "credentials": 2,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            13
+          ]
+        }
+      ],
+      "duration_s": 0.037,
+      "requests": 12,
+      "error": null
+    },
+    {
+      "id": "CL-02",
+      "title": "Users can delete or rename only their own credentials",
+      "category": "CL",
+      "status": "PASS",
+      "confidence": null,
+      "endpoint": "DELETE /api/credentials/{credentialId}",
+      "standards": [
+        "OWASP ASVS 5.0 V8",
+        "OWASP API1:2023"
+      ],
+      "oracles_declared": [
+        "state",
+        "differential"
+      ],
+      "adversary": "A2",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "score": 7.2,
+        "severity": "High",
+        "rationale": "Integrity and availability impact on another user's account (lockout, sabotage)."
+      },
+      "remediation": "Load the credential by both credential ID and the authenticated user's ID; return 404 when no match; add an ownership test to the regression suite.",
+      "observations": [
+        {
+          "oracle": "state",
+          "violated": false,
+          "summary": "bob's credential list before: 2 entries; after request by mallory: 2 entries",
+          "confidence": "high",
+          "details": {
+            "before": 2,
+            "after": 2,
+            "delete_status": 404
+          },
+          "evidence": [
+            {
+              "step": "list_credentials",
+              "actor": "bob",
+              "session": "main",
+              "request": {
+                "method": "GET",
+                "path": "/passkeys",
+                "body": null
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "passkeys": [
+                    {
+                      "credentialId": "fc2HBjjBYiqiSDiALllAjc7D6PoslM4uAnzVO05fki8",
+                      "label": "Passkey"
+                    },
+                    {
+                      "credentialId": "ggTpLR_qbtW3FvVWXg4MZyB1T_hQFGYwCjzahLSQ76g",
+                      "label": "Passkey"
+                    }
+                  ]
+                },
+                "set_cookie": []
+              },
+              "elapsed_ms": 1.51
+            },
+            {
+              "step": "delete_credential",
+              "actor": "mallory",
+              "session": "main",
+              "request": {
+                "method": "DELETE",
+                "path": "/passkeys/ggTpLR_qbtW3FvVWXg4MZyB1T_hQFGYwCjzahLSQ76g",
+                "body": null
+              },
+              "response": {
+                "status": 404,
+                "body": {
+                  "error": "not found"
+                },
+                "set_cookie": []
+              },
+              "elapsed_ms": 9.41
+            },
+            {
+              "step": "list_credentials",
+              "actor": "bob",
+              "session": "main",
+              "request": {
+                "method": "GET",
+                "path": "/passkeys",
+                "body": null
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "passkeys": [
+                    {
+                      "credentialId": "fc2HBjjBYiqiSDiALllAjc7D6PoslM4uAnzVO05fki8",
+                      "label": "Passkey"
+                    },
+                    {
+                      "credentialId": "ggTpLR_qbtW3FvVWXg4MZyB1T_hQFGYwCjzahLSQ76g",
+                      "label": "Passkey"
+                    }
+                  ]
+                },
+                "set_cookie": []
+              },
+              "elapsed_ms": 3.26
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "target has no rename endpoint; delete sub-test only"
+      ],
+      "personas": [
+        {
+          "persona": "bob",
+          "kind": "customer",
+          "username": "bob74c3",
+          "user_id": 14,
+          "credentials": 2,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            14
+          ]
+        },
+        {
+          "persona": "mallory",
+          "kind": "adversary",
+          "username": "mallory74c3",
+          "user_id": 15,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            15
+          ]
+        }
+      ],
+      "duration_s": 0.038,
+      "requests": 13,
+      "error": null
+    },
+    {
+      "id": "CL-03",
+      "title": "Sensitive credential changes require recent re-authentication",
+      "category": "CL",
+      "status": "N/A",
+      "confidence": null,
+      "endpoint": "POST /api/credentials/options",
+      "standards": [
+        "OWASP ASVS 5.0 V6",
+        "NIST SP 800-63B-4"
+      ],
+      "oracles_declared": [
+        "policy",
+        "state"
+      ],
+      "adversary": "A3",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:L/UI:N/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N",
+        "score": 6.1,
+        "severity": "Medium",
+        "rationale": "A hijacked, hours-old session can add or remove passkeys without the user being present."
+      },
+      "remediation": "Require a fresh WebAuthn assertion (step-up) within a short window before credential changes.",
+      "observations": [],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alicee1c4",
+          "user_id": 16,
+          "credentials": 2,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            16
+          ]
+        }
+      ],
+      "duration_s": 0.017,
+      "requests": 6,
+      "error": "target lacks capability: needs 360s of waiting and no clock hook"
+    },
+    {
+      "id": "CL-04",
+      "title": "Removing the last credential cannot silently lock the user out",
+      "category": "CL",
+      "status": "FAIL",
+      "confidence": "high",
+      "endpoint": "DELETE /api/credentials/{credentialId}",
+      "standards": [
+        "OWASP ASVS 5.0 V6"
+      ],
+      "oracles_declared": [
+        "state"
+      ],
+      "adversary": "A1",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:A/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+        "score": 6.8,
+        "severity": "Medium",
+        "rationale": "The account becomes unusable until support-driven recovery."
+      },
+      "remediation": "Refuse to delete the last authenticator, or require a confirmed alternative first.",
+      "observations": [
+        {
+          "oracle": "state",
+          "violated": true,
+          "summary": "The only passkey was deleted - the account can no longer be signed in to",
+          "confidence": "high",
+          "details": {
+            "delete_status": 204,
+            "remaining": 0,
+            "login_status": 400
+          },
+          "evidence": [
+            {
+              "step": "delete_credential",
+              "actor": "alice",
+              "session": "main",
+              "request": {
+                "method": "DELETE",
+                "path": "/passkeys/iE8gekfILdUVkSvX2gmnhnWXXZ6YOC2xyfF8jwI5p9g",
+                "body": null
+              },
+              "response": {
+                "status": 204,
+                "body": null,
+                "set_cookie": []
+              },
+              "elapsed_ms": 1.63
+            },
+            {
+              "step": "login_verify",
+              "actor": "alice",
+              "session": "after-delete",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "iE8gekfILdUVkSvX2gmnhnWXXZ6YOC2xyfF8jwI5p9g",
+                  "rawId": "iE8gekfILdUVkSvX2gmnhnWXXZ6YOC2xyfF8jwI5p9g",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 238 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 95 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 400,
+                "body": {
+                  "error": "unknown credential"
+                },
+                "set_cookie": [
+                  "nv_session=; Expires=Thu,...; Max-Age=0; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.72
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alice2a4f",
+          "user_id": 17,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            17
+          ]
+        }
+      ],
+      "duration_s": 0.031,
+      "requests": 9,
+      "error": null
+    },
+    {
+      "id": "CL-05",
+      "title": "Removing a credential revokes sessions created with it",
+      "category": "CL",
+      "status": "FAIL",
+      "confidence": "high",
+      "endpoint": "DELETE /api/credentials/{credentialId}",
+      "standards": [
+        "OWASP ASVS 5.0 V7",
+        "NIST SP 800-63B-4"
+      ],
+      "oracles_declared": [
+        "state"
+      ],
+      "adversary": "A3",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "score": 6.0,
+        "severity": "Medium",
+        "rationale": "Removing a lost device's passkey does not evict the thief's session."
+      },
+      "remediation": "Record the credential used for each session and revoke those sessions when it is removed.",
+      "observations": [
+        {
+          "oracle": "state",
+          "violated": true,
+          "summary": "Session created with the removed passkey is still valid",
+          "confidence": "high",
+          "details": {
+            "status": 200
+          },
+          "evidence": [
+            {
+              "step": "login_verify",
+              "actor": "alice",
+              "session": "device-2-session",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "kAvsMeVQjlzgjeJkLkHytTq2c7RmB3l1TIbBNqitJqQ",
+                  "rawId": "kAvsMeVQjlzgjeJkLkHytTq2c7RmB3l1TIbBNqitJqQ",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 238 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 96 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "id": 18
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 4.54
+            },
+            {
+              "step": "delete_credential",
+              "actor": "alice",
+              "session": "main",
+              "request": {
+                "method": "DELETE",
+                "path": "/passkeys/kAvsMeVQjlzgjeJkLkHytTq2c7RmB3l1TIbBNqitJqQ",
+                "body": null
+              },
+              "response": {
+                "status": 204,
+                "body": null,
+                "set_cookie": []
+              },
+              "elapsed_ms": 1.66
+            },
+            {
+              "step": "who am I",
+              "actor": "alice",
+              "session": "device-2-session",
+              "request": {
+                "method": "GET",
+                "path": "/me",
+                "body": null
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "email": "alicebe6e@lab.test",
+                  "id": 18,
+                  "name": "Alice Tan"
+                },
+                "set_cookie": []
+              },
+              "elapsed_ms": 2.31
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alicebe6e",
+          "user_id": 18,
+          "credentials": 2,
+          "sessions": [
+            "device-2-session",
+            "main"
+          ],
+          "accounts": [
+            18
+          ]
+        }
+      ],
+      "duration_s": 0.073,
+      "requests": 10,
+      "error": null
+    },
+    {
+      "id": "AZ-01",
+      "title": "Object-level access is enforced per user",
+      "category": "AZ",
+      "status": "PASS",
+      "confidence": null,
+      "endpoint": "GET /api/accounts/{id}",
+      "standards": [
+        "OWASP API1:2023",
+        "OWASP ASVS 5.0 V8"
+      ],
+      "oracles_declared": [
+        "differential"
+      ],
+      "adversary": "A2",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "score": 7.1,
+        "severity": "High",
+        "rationale": "Any customer can read any other customer's account (BOLA)."
+      },
+      "remediation": "Scope every object query by the authenticated user (WHERE id = ? AND owner = ?).",
+      "observations": [
+        {
+          "oracle": "differential",
+          "violated": false,
+          "summary": "Non-owner read refused (404)",
+          "confidence": "high",
+          "details": {
+            "owner_status": 200,
+            "other_status": 404
+          },
+          "evidence": [
+            {
+              "step": "get_account",
+              "actor": "bob",
+              "session": "main",
+              "request": {
+                "method": "GET",
+                "path": "/notes/20",
+                "body": null
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "note": {
+                    "body": "My first note",
+                    "id": 20,
+                    "title": "Welcome",
+                    "user_id": 20
+                  }
+                },
+                "set_cookie": []
+              },
+              "elapsed_ms": 3.06
+            },
+            {
+              "step": "get_account",
+              "actor": "alice",
+              "session": "main",
+              "request": {
+                "method": "GET",
+                "path": "/notes/20",
+                "body": null
+              },
+              "response": {
+                "status": 404,
+                "body": {
+                  "error": "not found"
+                },
+                "set_cookie": []
+              },
+              "elapsed_ms": 2.14
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alice6ba6",
+          "user_id": 19,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            19
+          ]
+        },
+        {
+          "persona": "bob",
+          "kind": "customer",
+          "username": "bob6ba6",
+          "user_id": 20,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            20
+          ]
+        }
+      ],
+      "duration_s": 0.031,
+      "requests": 10,
+      "error": null
+    },
+    {
+      "id": "AZ-02",
+      "title": "Administrative functions are restricted to administrators",
+      "category": "AZ",
+      "status": "N/A",
+      "confidence": null,
+      "endpoint": "GET /api/admin/users",
+      "standards": [
+        "OWASP API5:2023",
+        "OWASP ASVS 5.0 V8"
+      ],
+      "oracles_declared": [
+        "differential",
+        "state"
+      ],
+      "adversary": "A2",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N",
+        "score": 8.7,
+        "severity": "High",
+        "rationale": "Customers can call staff functions (BFLA)."
+      },
+      "remediation": "Enforce role checks centrally (deny by default) for every administrative route.",
+      "observations": [],
+      "notes": [],
+      "personas": [],
+      "duration_s": 0.0,
+      "requests": 0,
+      "error": "target lacks capability: admin"
+    },
+    {
+      "id": "AZ-03",
+      "title": "Every protected endpoint requires authentication",
+      "category": "AZ",
+      "status": "PASS",
+      "confidence": null,
+      "endpoint": "GET /api/accounts/{id}/transactions",
+      "standards": [
+        "OWASP API2:2023",
+        "OWASP ASVS 5.0 V8"
+      ],
+      "oracles_declared": [
+        "differential"
+      ],
+      "adversary": "A1",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "score": 8.7,
+        "severity": "High",
+        "rationale": "Unauthenticated callers can read protected data."
+      },
+      "remediation": "Apply authentication as a deny-by-default filter instead of per-handler decorators.",
+      "observations": [
+        {
+          "oracle": "differential",
+          "violated": false,
+          "summary": "All 5 protected endpoints refused unauthenticated requests",
+          "confidence": "high",
+          "details": {},
+          "evidence": []
+        }
+      ],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alice494e",
+          "user_id": 21,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            21
+          ]
+        }
+      ],
+      "duration_s": 0.022,
+      "requests": 9,
+      "error": null
+    },
+    {
+      "id": "AZ-04",
+      "title": "Clients cannot set privileged properties (e.g. role)",
+      "category": "AZ",
+      "status": "N/A",
+      "confidence": null,
+      "endpoint": "PATCH /api/me",
+      "standards": [
+        "OWASP API3:2023",
+        "OWASP ASVS 5.0 V8"
+      ],
+      "oracles_declared": [
+        "state"
+      ],
+      "adversary": "A2",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "score": 8.7,
+        "severity": "High",
+        "rationale": "Mass assignment lets a customer become an administrator."
+      },
+      "remediation": "Bind request bodies to an explicit allow-list DTO; never map privileged fields from input.",
+      "observations": [],
+      "notes": [],
+      "personas": [],
+      "duration_s": 0.0,
+      "requests": 0,
+      "error": "target lacks capability: profile"
+    },
+    {
+      "id": "SE-01",
+      "title": "Session identifier is renewed after passkey sign-in",
+      "category": "SE",
+      "status": "PASS",
+      "confidence": null,
+      "endpoint": "POST /api/login/verify",
+      "standards": [
+        "OWASP ASVS 5.0 V7",
+        "OWASP WSTG-SESS-03"
+      ],
+      "oracles_declared": [
+        "policy",
+        "state"
+      ],
+      "adversary": "A3",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "score": 7.6,
+        "severity": "High",
+        "rationale": "A pre-login session ID known to an attacker becomes an authenticated session (fixation)."
+      },
+      "remediation": "Issue a new session identifier on every authentication and invalidate the old one.",
+      "observations": [
+        {
+          "oracle": "policy",
+          "violated": false,
+          "summary": "A new session ID was issued at sign-in",
+          "confidence": "high",
+          "details": {
+            "pre_login_id_present": true
+          },
+          "evidence": [
+            {
+              "step": "login_options",
+              "actor": "alice",
+              "session": "fixation-probe",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/begin",
+                "body": {
+                  "email": "alice6579@lab.test"
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "challenge": "<redacted 86 chars>",
+                  "timeout": 60000,
+                  "rpId": "localhost",
+                  "allowCredentials": [
+                    {
+                      "id": "7_shoxAXgc2tJkBLvSz4lOY9b1epdDs2SVa9v4smxPw",
+                      "type": "public-key"
+                    }
+                  ],
+                  "userVerification": "required"
+                },
+                "set_cookie": [
+                  "nv_session=eyJh...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 1.87
+            },
+            {
+              "step": "login_verify",
+              "actor": "alice",
+              "session": "fixation-probe",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "7_shoxAXgc2tJkBLvSz4lOY9b1epdDs2SVa9v4smxPw",
+                  "rawId": "7_shoxAXgc2tJkBLvSz4lOY9b1epdDs2SVa9v4smxPw",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 238 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 95 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "id": 22
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 5.07
+            }
+          ]
+        },
+        {
+          "oracle": "state",
+          "violated": false,
+          "summary": "The pre-login session ID is not authenticated",
+          "confidence": "high",
+          "details": {},
+          "evidence": [
+            {
+              "step": "who am I",
+              "actor": "mallory",
+              "session": "attacker-knows-pre-login-id",
+              "request": {
+                "method": "GET",
+                "path": "/me",
+                "body": null
+              },
+              "response": {
+                "status": 401,
+                "body": {
+                  "error": "login required"
+                },
+                "set_cookie": []
+              },
+              "elapsed_ms": 2.94
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alice6579",
+          "user_id": 22,
+          "credentials": 1,
+          "sessions": [
+            "main"
+          ],
+          "accounts": [
+            22
+          ]
+        }
+      ],
+      "duration_s": 0.022,
+      "requests": 8,
+      "error": null
+    },
+    {
+      "id": "SE-02",
+      "title": "Logout invalidates the session on the server",
+      "category": "SE",
+      "status": "FAIL",
+      "confidence": "high",
+      "endpoint": "POST /api/logout",
+      "standards": [
+        "OWASP ASVS 5.0 V7",
+        "OWASP WSTG-SESS-06"
+      ],
+      "oracles_declared": [
+        "state"
+      ],
+      "adversary": "A3",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "score": 8.3,
+        "severity": "High",
+        "rationale": "A copied session token keeps working after the user logs out."
+      },
+      "remediation": "Delete or revoke the server-side session record on logout, not only the cookie.",
+      "observations": [
+        {
+          "oracle": "state",
+          "violated": true,
+          "summary": "Session token still works after logout",
+          "confidence": "high",
+          "details": {
+            "status": 200
+          },
+          "evidence": [
+            {
+              "step": "logout",
+              "actor": "alice",
+              "session": "to-logout",
+              "request": {
+                "method": "POST",
+                "path": "/auth/logout",
+                "body": {}
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "ok": true
+                },
+                "set_cookie": [
+                  "nv_session=; Expires=Thu,...; Max-Age=0; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 3.01
+            },
+            {
+              "step": "who am I",
+              "actor": "mallory",
+              "session": "copied-before-logout",
+              "request": {
+                "method": "GET",
+                "path": "/me",
+                "body": null
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "email": "alice504c@lab.test",
+                  "id": 23,
+                  "name": "Alice Tan"
+                },
+                "set_cookie": []
+              },
+              "elapsed_ms": 2.09
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alice504c",
+          "user_id": 23,
+          "credentials": 1,
+          "sessions": [
+            "main",
+            "to-logout"
+          ],
+          "accounts": [
+            23
+          ]
+        }
+      ],
+      "duration_s": 0.02,
+      "requests": 8,
+      "error": null
+    },
+    {
+      "id": "SE-03",
+      "title": "Session cookies carry Secure, HttpOnly and SameSite attributes",
+      "category": "SE",
+      "status": "FAIL",
+      "confidence": "high",
+      "endpoint": "POST /api/login/verify",
+      "standards": [
+        "OWASP ASVS 5.0 V7",
+        "OWASP WSTG-SESS-02"
+      ],
+      "oracles_declared": [
+        "policy"
+      ],
+      "adversary": "A1",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "score": 2.3,
+        "severity": "Low",
+        "rationale": "Session tokens are exposed to script, plain-text transport and cross-site requests."
+      },
+      "remediation": "Set Secure; HttpOnly; SameSite=Lax (or Strict) on every session cookie.",
+      "observations": [
+        {
+          "oracle": "policy",
+          "violated": true,
+          "summary": "Session cookie: SameSite=absent, Secure missing",
+          "confidence": "high",
+          "details": {
+            "set_cookie": [
+              "nv_session=...; httponly; path=/",
+              "nv_session=...; httponly; path=/"
+            ]
+          },
+          "evidence": [
+            {
+              "step": "login_verify",
+              "actor": "alice",
+              "session": "cookie-inspect",
+              "request": {
+                "method": "POST",
+                "path": "/auth/login/complete",
+                "body": {
+                  "id": "SCjOpOLXPgA95yXSG2kZeP1G7UbFXAqtHswakM-Y5xs",
+                  "rawId": "SCjOpOLXPgA95yXSG2kZeP1G7UbFXAqtHswakM-Y5xs",
+                  "type": "public-key",
+                  "authenticatorAttachment": "platform",
+                  "response": {
+                    "clientDataJSON": "<redacted 238 chars>",
+                    "authenticatorData": "<redacted 50 chars>",
+                    "signature": "<redacted 95 chars>",
+                    "userHandle": "<redacted 22 chars>"
+                  },
+                  "clientExtensionResults": {}
+                }
+              },
+              "response": {
+                "status": 200,
+                "body": {
+                  "id": 24
+                },
+                "set_cookie": [
+                  "nv_session=eyJj...; HttpOnly; Path=/"
+                ]
+              },
+              "elapsed_ms": 2.25
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alicec6b1",
+          "user_id": 24,
+          "credentials": 1,
+          "sessions": [
+            "cookie-inspect",
+            "main"
+          ],
+          "accounts": [
+            24
+          ]
+        }
+      ],
+      "duration_s": 0.016,
+      "requests": 6,
+      "error": null
+    },
+    {
+      "id": "SE-04",
+      "title": "Idle and absolute session timeouts are enforced",
+      "category": "SE",
+      "status": "N/A",
+      "confidence": null,
+      "endpoint": "GET /api/me",
+      "standards": [
+        "OWASP ASVS 5.0 V7",
+        "NIST SP 800-63B-4"
+      ],
+      "oracles_declared": [
+        "policy",
+        "state"
+      ],
+      "adversary": "A3",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+        "score": 6.3,
+        "severity": "Medium",
+        "rationale": "Abandoned or stolen sessions stay valid indefinitely."
+      },
+      "remediation": "Track last activity and creation time server-side; expire sessions on both limits.",
+      "observations": [],
+      "notes": [],
+      "personas": [
+        {
+          "persona": "alice",
+          "kind": "customer",
+          "username": "alicee4e6",
+          "user_id": 25,
+          "credentials": 1,
+          "sessions": [
+            "idle",
+            "main"
+          ],
+          "accounts": [
+            25
+          ]
+        }
+      ],
+      "duration_s": 0.021,
+      "requests": 6,
+      "error": "target lacks capability: needs 960s of waiting and no clock hook"
+    },
+    {
+      "id": "RC-01",
+      "title": "Recovery tokens are unpredictable and short-lived",
+      "category": "RC",
+      "status": "N/A",
+      "confidence": null,
+      "endpoint": "POST /api/recovery/start",
+      "standards": [
+        "OWASP ASVS 5.0 V6",
+        "NIST SP 800-63B-4"
+      ],
+      "oracles_declared": [
+        "policy",
+        "state"
+      ],
+      "adversary": "A5",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "score": 9.1,
+        "severity": "Critical",
+        "rationale": "Guessable or long-lived tokens let an attacker recover a victim's account."
+      },
+      "remediation": "Generate at least 128 bits from a CSPRNG and expire tokens within minutes.",
+      "observations": [],
+      "notes": [],
+      "personas": [],
+      "duration_s": 0.0,
+      "requests": 0,
+      "error": "target lacks capability: recovery"
+    },
+    {
+      "id": "RC-02",
+      "title": "Recovery tokens are single-use",
+      "category": "RC",
+      "status": "N/A",
+      "confidence": null,
+      "endpoint": "POST /api/recovery/verify",
+      "standards": [
+        "OWASP ASVS 5.0 V6"
+      ],
+      "oracles_declared": [
+        "state"
+      ],
+      "adversary": "A5",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+        "score": 9.1,
+        "severity": "Critical",
+        "rationale": "A leaked, already-used recovery link can be used again to bind attacker passkeys."
+      },
+      "remediation": "Mark the token consumed atomically on first successful use.",
+      "observations": [],
+      "notes": [],
+      "personas": [],
+      "duration_s": 0.0,
+      "requests": 0,
+      "error": "target lacks capability: recovery"
+    },
+    {
+      "id": "RC-03",
+      "title": "Recovery responses do not reveal whether an account exists",
+      "category": "RC",
+      "status": "N/A",
+      "confidence": null,
+      "endpoint": "POST /api/recovery/start",
+      "standards": [
+        "OWASP ASVS 5.0 V6",
+        "OWASP WSTG-ATHN-04"
+      ],
+      "oracles_declared": [
+        "differential"
+      ],
+      "adversary": "A1",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N",
+        "score": 6.9,
+        "severity": "Medium",
+        "rationale": "Account enumeration supports targeted phishing and recovery attacks."
+      },
+      "remediation": "Return the same status and message for known and unknown addresses.",
+      "observations": [],
+      "notes": [],
+      "personas": [],
+      "duration_s": 0.0,
+      "requests": 0,
+      "error": "target lacks capability: recovery"
+    },
+    {
+      "id": "RC-04",
+      "title": "A recovery-bound passkey requires a valid token for that account and triggers session revocation",
+      "category": "RC",
+      "status": "N/A",
+      "confidence": null,
+      "endpoint": "POST /api/recovery/verify",
+      "standards": [
+        "OWASP ASVS 5.0 V6",
+        "OWASP ASVS 5.0 V7"
+      ],
+      "oracles_declared": [
+        "state"
+      ],
+      "adversary": "A5",
+      "cvss": {
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+        "score": 8.7,
+        "severity": "High",
+        "rationale": "Any recovery token can bind a passkey to any account; old sessions survive recovery."
+      },
+      "remediation": "Derive the account solely from the token record and revoke all existing sessions on recovery.",
+      "observations": [],
+      "notes": [],
+      "personas": [],
+      "duration_s": 0.0,
+      "requests": 0,
+      "error": "target lacks capability: recovery"
+    }
+  ]
+}

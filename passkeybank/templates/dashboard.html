@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %} - Dashboard{% endblock %}
+{% block nav %}<a id="admin-link" href="/admin" style="display:none">Admin</a>
+<span id="who" class="muted"></span><button class="secondary" style="margin:0" onclick="doLogout()" id="logout-btn">Log out</button>{% endblock %}
+{% block body %}
+<div class="grid">
+  <section class="card">
+    <h2>Accounts</h2><p class="sub">Balances and recent activity.</p>
+    <div id="accounts"></div>
+    <h2 style="margin-top:16px">Transfer</h2>
+    <label for="tx-from">From</label><select id="tx-from"></select>
+    <label for="tx-to">To account id</label><input id="tx-to" placeholder="e.g. 2">
+    <label for="tx-amount">Amount (KWD)</label><input id="tx-amount" placeholder="25.00">
+    <button onclick="doTransfer()">Send</button><div id="tx-msg" class="msg"></div>
+  </section>
+  <section class="card">
+    <h2>Your passkeys</h2><p class="sub">Add a passkey for each device you use. Removing a passkey signs out sessions that used it.</p>
+    <table><thead><tr><th>Name</th><th>ID</th><th>Type</th><th></th></tr></thead><tbody id="passkeys"></tbody></table>
+    <label for="pk-name">New passkey name</label><input id="pk-name" placeholder="Work laptop">
+    <button id="pk-add" onclick="doAddPasskey()">Add a passkey</button>
+    <button id="reauth-btn" class="secondary" onclick="doReauth().then(()=>say('pk-msg','Confirmed'),e=>say('pk-msg',e.message,false))">Confirm it's you</button>
+    <div id="pk-msg" class="msg"></div>
+  </section>
+</div>
+<script>loadDashboard();</script>
+{% endblock %}

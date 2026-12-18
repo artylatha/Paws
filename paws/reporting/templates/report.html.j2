@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAWS report - {{ d.target.name }}</title>
+<style>
+:root{--ink:#18202b;--muted:#667085;--line:#e4e7ec;--bg:#f7f8fa;--crit:#7a1212;--high:#b42318;--med:#b54708;--low:#175cd3;--pass:#067647;--na:#667085}
+*{box-sizing:border-box}body{margin:0;font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#101828;color:#fff;padding:26px 36px}header h1{margin:0;font-size:22px;letter-spacing:.2px}
+header .meta{color:#d0d5dd;font-size:13px;margin-top:6px}
+main{max-width:1120px;margin:0 auto;padding:26px 24px 60px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card .k{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px}
+.card .v{font-size:28px;font-weight:650;margin-top:2px}
+.bar{height:8px;background:#eaecf0;border-radius:6px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:#2e90fa}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:18px}
+h2{font-size:17px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12.5px}td:first-child{white-space:nowrap}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;color:#fff}
+.FAIL{background:var(--high)}.PASS{background:var(--pass)}.ERROR{background:#344054}.NOT_EXECUTABLE,.N\/A{background:var(--na)}
+.sev-Critical{background:var(--crit)}.sev-High{background:var(--high)}.sev-Medium{background:var(--med)}.sev-Low{background:var(--low)}.sev-None{background:var(--na)}
+.finding{border-left:4px solid var(--high);padding-left:16px;margin:18px 0 26px}
+.finding h3{margin:0 0 6px;font-size:16px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;font-size:13.5px;margin:10px 0}
+.kv div:nth-child(odd){color:var(--muted)}
+.obs{background:#f9fafb;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
+.obs.v{background:#fef3f2;border-color:#fecdca}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.3px}
+pre{background:#0c111d;color:#e4e7ec;padding:12px;border-radius:8px;overflow:auto;max-height:340px}
+details summary{cursor:pointer;color:#175cd3;margin-top:6px}
+.cov span{display:inline-block;margin:3px 6px 3px 0;padding:2px 9px;border-radius:6px;font-size:12.5px;border:1px solid var(--line)}
+.cov span.on{background:#ecfdf3;border-color:#abefc6}
+.muted{color:var(--muted)}footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>PAWS - Passkey-Aware Workflow Scanner</h1>
+  <div class="meta">Target <b>{{ d.target.name }}</b> &middot; {{ d.target.base_url }} &middot; mode <b>{{ d.config.label }}</b>
+  &middot; started {{ d.started }} &middot; {{ "%.2f"|format(d.duration_s) }} s &middot; {{ d.summary.requests }} HTTP requests</div>
+</header>
+<main>
+<div class="cards">
+  <div class="card"><div class="k">Checks run</div><div class="v">{{ d.summary.checks }}</div></div>
+  <div class="card"><div class="k">Findings</div><div class="v" style="color:{{ '#b42318' if d.summary.findings else '#067647' }}">{{ d.summary.findings }}</div></div>
+  <div class="card"><div class="k">Passed</div><div class="v">{{ d.summary.by_status.get('PASS', 0) }}</div></div>
+  <div class="card"><div class="k">Not executable / N/A / error</div><div class="v">{{ d.summary.by_status.get('NOT_EXECUTABLE', 0) + d.summary.by_status.get('N/A', 0) + d.summary.by_status.get('ERROR', 0) }}</div></div>
+  <div class="card"><div class="k">Workflow coverage</div><div class="v">{{ (d.coverage.ratio * 100)|round|int }}%</div>
+    <div class="bar"><i style="width:{{ d.coverage.ratio * 100 }}%"></i></div></div>
+</div>
+
+<section>
+  <h2>Lifecycle transitions exercised</h2>
+  <div class="cov">{% for t, label in d.coverage.transitions.items() %}<span class="{{ 'on' if t in d.coverage.exercised else '' }}">{{ t }} {{ label }}</span>{% endfor %}</div>
+</section>
+
+<section>
+  <h2>All checks</h2>
+  <table><thead><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Severity (CVSS v4)</th><th>Oracles</th><th>Time</th></tr></thead><tbody>
+  {% for r in d.results %}<tr>
+    <td><b>{{ r.id }}</b></td><td>{{ r.title }}</td>
+    <td><span class="pill {{ r.status }}">{{ r.status }}</span>{% if r.confidence %} <span class="muted">{{ r.confidence }}</span>{% endif %}</td>
+    <td>{% if r.status == 'FAIL' %}<span class="pill sev-{{ r.cvss.severity }}">{{ r.cvss.severity }} {{ r.cvss.score }}</span>{% else %}<span class="muted">{{ r.cvss.score }}</span>{% endif %}</td>
+    <td class="muted">{{ r.observations|map(attribute='oracle')|unique|join(', ') }}</td>
+    <td class="muted">{{ "%.2f"|format(r.duration_s) }}s</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+
+{% if findings %}
+<section>
+  <h2>Findings ({{ findings|length }})</h2>
+  {% for r in findings %}
+  <div class="finding" id="{{ r.id }}">
+    <h3>{{ r.id }} - {{ r.title }} <span class="pill sev-{{ r.cvss.severity }}">{{ r.cvss.severity }} {{ r.cvss.score }}</span></h3>
+    <div class="kv">
+      <div>Result</div><div>FAIL (confidence: {{ r.confidence }})</div>
+      <div>Endpoint</div><div><code>{{ r.endpoint }}</code></div>
+      <div>Personas</div><div>{% for p in r.personas %}{{ p.persona }} <span class="muted">({{ p.kind }}, {{ p.credentials }} passkey{{ 's' if p.credentials != 1 }})</span>{% if not loop.last %} &middot; {% endif %}{% endfor %}</div>
+      <div>Adversary model</div><div>{{ r.adversary }}</div>
+      <div>Mapping</div><div>{{ r.standards|join('; ') }}</div>
+      <div>CVSS v4.0</div><div><code>{{ r.cvss.vector }}</code><br><span class="muted">{{ r.cvss.rationale }}</span></div>
+      <div>Remediation</div><div>{{ r.remediation }}</div>
+    </div>
+    {% for o in r.observations %}
+    <div class="obs {{ 'v' if o.violated }}"><b>{{ o.oracle|capitalize }} oracle</b> - {{ 'VIOLATED' if o.violated else 'held' }} <span class="muted">({{ o.confidence }})</span><br>{{ o.summary }}
+      {% if o.details %}<div class="muted"><code>{{ o.details|tojson }}</code></div>{% endif %}
+      {% if o.evidence %}<details><summary>Evidence: {{ o.evidence|length }} request/response pair(s), secrets redacted</summary><pre>{{ o.evidence|tojson_pretty }}</pre></details>{% endif %}
+    </div>
+    {% endfor %}
+    {% if r.notes %}<div class="muted">Notes: {{ r.notes|join(' | ') }}</div>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% else %}
+<section><h2>No findings</h2><p>Every executed check held. {% if d.summary.by_status.get('NOT_EXECUTABLE') %}Some checks could not run in this configuration - see the table above.{% endif %}</p></section>
+{% endif %}
+
+{% set problems = d.results|selectattr('error')|list %}
+{% if problems %}
+<section><h2>Checks that did not complete</h2>
+<table><tbody>{% for r in problems %}<tr><td><b>{{ r.id }}</b></td><td><span class="pill {{ r.status }}">{{ r.status }}</span></td><td><code>{{ r.error|truncate(300) }}</code></td></tr>{% endfor %}</tbody></table></section>
+{% endif %}
+
+<footer>PAWS {{ version }} &middot; catalogue SHA-256 <code>{{ d.tool.catalogue_sha256[:16] }}&hellip;</code> &middot; lab use only: targets outside the allow-list are refused.</footer>
+</main>
+</body>
+</html>

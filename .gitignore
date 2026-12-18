@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+results/latest/
+results/zap/work/
+*.egg-info/
+.venv/
+# The third party's private blind-variant key must never be committed
+blind_key.json

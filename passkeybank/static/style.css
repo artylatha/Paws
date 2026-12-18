@@ -1,0 +1,33 @@
+:root { --ink:#1b2430; --muted:#6b7686; --line:#e3e7ee; --brand:#0f5c4c; --brand2:#e8f3f0;
+  --bad:#b42318; --ok:#067647; --bg:#f6f7f9; }
+* { box-sizing: border-box; }
+body { margin:0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+header { background:#fff; border-bottom:1px solid var(--line); padding:14px 28px; display:flex; align-items:center; gap:18px; }
+header .logo { font-weight:700; font-size:18px; color:var(--brand); letter-spacing:.2px; }
+header nav { margin-left:auto; display:flex; gap:16px; align-items:center; }
+header a { color:var(--ink); text-decoration:none; }
+main { max-width:1040px; margin:28px auto; padding:0 20px; }
+.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:20px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:22px; }
+.card h2 { margin:0 0 4px; font-size:17px; }
+.card p.sub { margin:0 0 16px; color:var(--muted); font-size:13.5px; }
+label { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
+input, select { width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+button { margin-top:14px; background:var(--brand); color:#fff; border:0; padding:10px 16px; border-radius:8px; font:inherit; cursor:pointer; }
+button.secondary { background:var(--brand2); color:var(--brand); }
+button.link { background:none; color:var(--brand); padding:0 6px; margin:0; }
+button.link.danger { color:var(--bad); }
+.msg { margin-top:10px; font-size:13.5px; min-height:18px; }
+.msg.ok { color:var(--ok); } .msg.bad { color:var(--bad); }
+.muted { color:var(--muted); font-size:13px; margin-left:6px; }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:12.5px; }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+td, th { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); }
+.acct { border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+.acct .bal { font-size:22px; font-weight:650; margin:4px 0; }
+ul.tx { list-style:none; padding:0; margin:6px 0 0; font-size:13px; color:var(--muted); }
+ul.tx li { display:flex; justify-content:space-between; }
+.banner { background:#fff4e5; border-bottom:1px solid #f5c98b; padding:8px 28px; font-size:13px; }
+.banner b { color:#9a4b00; }
+.banner.secure { background:#ecfdf3; border-color:#a6e4c0; }
+.hero { margin-bottom:22px; } .hero h1 { margin:0; font-size:26px; } .hero p { color:var(--muted); margin:6px 0 0; }

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %} - Admin{% endblock %}
+{% block nav %}<a href="/dashboard">Dashboard</a>{% endblock %}
+{% block body %}
+<section class="card"><h2>Administration</h2><p class="sub">Staff only.</p>
+<table><thead><tr><th>ID</th><th>User</th><th>E-mail</th><th>Role</th><th>Passkeys</th><th>Status</th></tr></thead>
+<tbody id="users"></tbody></table><div id="ad-msg" class="msg"></div></section>
+<script>loadAdmin();</script>
+{% endblock %}

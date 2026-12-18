@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PasskeyBank{% block title %}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js"></script>
+</head>
+<body>
+<header>
+  <span class="logo">&#128273; PasskeyBank</span>
+  <span class="muted">lab testbed &middot; not a real bank</span>
+  <nav>{% block nav %}{% endblock %}</nav>
+</header>
+{% if show_flags %}
+  {% if flags %}
+  <div class="banner" data-testid="flag-banner"><b>VULNERABLE BUILD</b> &mdash; seeded weaknesses:
+    {% for f in flags %}<span class="mono" title="{{ flag_docs[f][1] }}">{{ f }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</div>
+  {% else %}
+  <div class="banner secure" data-testid="flag-banner"><b>SECURE BASELINE</b> &mdash; no weaknesses seeded</div>
+  {% endif %}
+{% endif %}
+<main>{% block body %}{% endblock %}</main>
+</body>
+</html>

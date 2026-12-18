@@ -1,0 +1,83 @@
+# PAWS target profile for PasskeyBank.
+# A profile is everything PAWS knows about a target *before* scanning:
+# where it is, which endpoints implement which lifecycle step, and which
+# security policy the developers declared. PAWS never sees the source code
+# or the feature flags.
+name: PasskeyBank
+adapter: paws.adapters.base:TargetAdapter
+base_url: http://localhost:8080
+origin: http://localhost:8080          # expected WebAuthn origin
+rp_id: localhost
+session_cookie: PBSESSION
+
+safety:
+  allow_hosts: [localhost, 127.0.0.1, passkeybank]
+
+capabilities: [signup, login, logout, credentials, reauth, accounts, admin, recovery, profile]
+
+# Declared security policy (used by policy oracles)
+policy:
+  user_verification: required
+  challenge_ttl_seconds: 120
+  reauth_window_seconds: 300
+  idle_timeout_seconds: 900
+  absolute_timeout_seconds: 28800
+  recovery_token_ttl_seconds: 900
+  recovery_token_min_entropy_bits: 112
+  cookie:
+    secure: true
+    httponly: true
+    samesite: [Lax, Strict]
+  privileged_fields: [role]
+
+endpoints:
+  signup_options:        POST /api/signup/options
+  signup_verify:         POST /api/signup/verify
+  login_options:         POST /api/login/options
+  login_verify:          POST /api/login/verify
+  logout:                POST /api/logout
+  me:                    GET /api/me
+  update_me:             PATCH /api/me
+  list_credentials:      GET /api/credentials
+  add_credential_options: POST /api/credentials/options
+  add_credential_verify: POST /api/credentials/verify
+  rename_credential:     PATCH /api/credentials/{cred_id}
+  delete_credential:     DELETE /api/credentials/{cred_id}
+  reauth_options:        POST /api/reauth/options
+  reauth_verify:         POST /api/reauth/verify
+  list_accounts:         GET /api/accounts
+  get_account:           GET /api/accounts/{acct_id}
+  account_transactions:  GET /api/accounts/{acct_id}/transactions
+  transfer:              POST /api/transfers
+  admin_list_users:      GET /api/admin/users
+  admin_lock_user:       POST /api/admin/users/{uid}/lock
+  recovery_start:        POST /api/recovery/start
+  recovery_options:      POST /api/recovery/options
+  recovery_verify:       POST /api/recovery/verify
+
+# Endpoints that must reject unauthenticated callers (AZ-03).
+# {acct_id} / {cred_id} / {uid} are filled with real fixture IDs at run time.
+protected_endpoints:
+  - GET /api/me
+  - GET /api/credentials
+  - GET /api/accounts
+  - GET /api/accounts/{acct_id}
+  - GET /api/accounts/{acct_id}/transactions
+  - GET /api/admin/users
+  - POST /api/transfers
+  - POST /api/credentials/options
+  - POST /api/reauth/options
+
+# Disposable-fixture hooks (lab only). They reset state, move the clock and
+# read the simulated mail inbox. They never reveal which weaknesses exist.
+lab_hooks:
+  reset:         POST /_lab/reset
+  clock_advance: POST /_lab/clock/advance
+  mailbox:       GET /_lab/mailbox?to={email}
+  promote:       POST /_lab/promote
+
+browser:
+  signup_path: /
+  login_path: /
+  dashboard_path: /dashboard
+  recover_path: /recover

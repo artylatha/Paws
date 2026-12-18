@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAWS report - PasskeyBank</title>
+<style>
+:root{--ink:#18202b;--muted:#667085;--line:#e4e7ec;--bg:#f7f8fa;--crit:#7a1212;--high:#b42318;--med:#b54708;--low:#175cd3;--pass:#067647;--na:#667085}
+*{box-sizing:border-box}body{margin:0;font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#101828;color:#fff;padding:26px 36px}header h1{margin:0;font-size:22px;letter-spacing:.2px}
+header .meta{color:#d0d5dd;font-size:13px;margin-top:6px}
+main{max-width:1120px;margin:0 auto;padding:26px 24px 60px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card .k{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.5px}
+.card .v{font-size:28px;font-weight:650;margin-top:2px}
+.bar{height:8px;background:#eaecf0;border-radius:6px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:#2e90fa}
+section{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:18px}
+h2{font-size:17px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12.5px}td:first-child{white-space:nowrap}
+.pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:12px;font-weight:600;color:#fff}
+.FAIL{background:var(--high)}.PASS{background:var(--pass)}.ERROR{background:#344054}.NOT_EXECUTABLE,.N\/A{background:var(--na)}
+.sev-Critical{background:var(--crit)}.sev-High{background:var(--high)}.sev-Medium{background:var(--med)}.sev-Low{background:var(--low)}.sev-None{background:var(--na)}
+.finding{border-left:4px solid var(--high);padding-left:16px;margin:18px 0 26px}
+.finding h3{margin:0 0 6px;font-size:16px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 14px;font-size:13.5px;margin:10px 0}
+.kv div:nth-child(odd){color:var(--muted)}
+.obs{background:#f9fafb;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
+.obs.v{background:#fef3f2;border-color:#fecdca}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.3px}
+pre{background:#0c111d;color:#e4e7ec;padding:12px;border-radius:8px;overflow:auto;max-height:340px}
+details summary{cursor:pointer;color:#175cd3;margin-top:6px}
+.cov span{display:inline-block;margin:3px 6px 3px 0;padding:2px 9px;border-radius:6px;font-size:12.5px;border:1px solid var(--line)}
+.cov span.on{background:#ecfdf3;border-color:#abefc6}
+.muted{color:var(--muted)}footer{color:var(--muted);font-size:12.5px;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>PAWS - Passkey-Aware Workflow Scanner</h1>
+  <div class="meta">Target <b>PasskeyBank</b> &middot; http://localhost:42833 &middot; mode <b>protocol</b>
+  &middot; started 2026-11-28T04:11:57+00:00 &middot; 0.80 s &middot; 374 HTTP requests</div>
+</header>
+<main>
+<div class="cards">
+  <div class="card"><div class="k">Checks run</div><div class="v">27</div></div>
+  <div class="card"><div class="k">Findings</div><div class="v" style="color:#b42318">4</div></div>
+  <div class="card"><div class="k">Passed</div><div class="v">23</div></div>
+  <div class="card"><div class="k">Not executable / N/A / error</div><div class="v">0</div></div>
+  <div class="card"><div class="k">Workflow coverage</div><div class="v">100%</div>
+    <div class="bar"><i style="width:100.0%"></i></div></div>
+</div>
+
+<section>
+  <h2>Lifecycle transitions exercised</h2>
+  <div class="cov"><span class="on">T1 Sign up (register first passkey)</span><span class="on">T2 Sign in with passkey</span><span class="on">T3 Add another passkey</span><span class="on">T4 Rename passkey</span><span class="on">T5 Remove passkey</span><span class="on">T6 Step-up re-authentication</span><span class="on">T7 Log out</span><span class="on">T8 Session expiry (idle / absolute)</span><span class="on">T9 Start account recovery</span><span class="on">T10 Complete recovery (bind new passkey)</span><span class="on">T11 Use protected banking API</span><span class="on">T12 Use administrative function</span></div>
+</section>
+
+<section>
+  <h2>All checks</h2>
+  <table><thead><tr><th>ID</th><th>Requirement</th><th>Status</th><th>Severity (CVSS v4)</th><th>Oracles</th><th>Time</th></tr></thead><tbody>
+  <tr>
+    <td><b>PK-01</b></td><td>Registration challenges are single-use and expire</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">2.3</span></td>
+    <td class="muted">specification, state</td>
+    <td class="muted">0.04s</td></tr><tr>
+    <td><b>PK-02</b></td><td>Registration challenge is bound to the requesting session and user</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">2.3</span></td>
+    <td class="muted">specification, differential</td>
+    <td class="muted">0.03s</td></tr><tr>
+    <td><b>PK-03</b></td><td>Registration origin is checked against the RP&#39;s allowed origins</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">2.3</span></td>
+    <td class="muted">specification</td>
+    <td class="muted">0.01s</td></tr><tr>
+    <td><b>PK-04</b></td><td>RP ID scope is verified during registration</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">2.3</span></td>
+    <td class="muted">specification</td>
+    <td class="muted">0.01s</td></tr><tr>
+    <td><b>PK-05</b></td><td>A credential ID already registered to another user is refused</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">7.2</span></td>
+    <td class="muted">specification, state</td>
+    <td class="muted">0.03s</td></tr><tr>
+    <td><b>PK-06</b></td><td>Authentication challenges are single-use and expire</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">9.1</span></td>
+    <td class="muted">specification</td>
+    <td class="muted">0.04s</td></tr><tr>
+    <td><b>PK-07</b></td><td>Assertion signatures are verified with the stored public key</td>
+    <td><span class="pill FAIL">FAIL</span> <span class="muted">high</span></td>
+    <td><span class="pill sev-Critical">Critical 9.3</span></td>
+    <td class="muted">specification</td>
+    <td class="muted">0.02s</td></tr><tr>
+    <td><b>PK-08</b></td><td>Ceremony type and origin are verified during authentication</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">7.6</span></td>
+    <td class="muted">specification</td>
+    <td class="muted">0.03s</td></tr><tr>
+    <td><b>PK-09</b></td><td>User verification is enforced when the RP policy requires it</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">6.8</span></td>
+    <td class="muted">specification, policy</td>
+    <td class="muted">0.02s</td></tr><tr>
+    <td><b>PK-10</b></td><td>The asserted credential belongs to the account being signed in</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">8.7</span></td>
+    <td class="muted">specification, state</td>
+    <td class="muted">0.03s</td></tr><tr>
+    <td><b>CL-01</b></td><td>Users can add credentials only to their own account</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">8.6</span></td>
+    <td class="muted">state, differential</td>
+    <td class="muted">0.03s</td></tr><tr>
+    <td><b>CL-02</b></td><td>Users can delete or rename only their own credentials</td>
+    <td><span class="pill FAIL">FAIL</span> <span class="muted">high</span></td>
+    <td><span class="pill sev-High">High 7.2</span></td>
+    <td class="muted">differential, state</td>
+    <td class="muted">0.04s</td></tr><tr>
+    <td><b>CL-03</b></td><td>Sensitive credential changes require recent re-authentication</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">6.1</span></td>
+    <td class="muted">policy, state</td>
+    <td class="muted">0.04s</td></tr><tr>
+    <td><b>CL-04</b></td><td>Removing the last credential cannot silently lock the user out</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">6.8</span></td>
+    <td class="muted">state</td>
+    <td class="muted">0.02s</td></tr><tr>
+    <td><b>CL-05</b></td><td>Removing a credential revokes sessions created with it</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">6.0</span></td>
+    <td class="muted">state</td>
+    <td class="muted">0.02s</td></tr><tr>
+    <td><b>AZ-01</b></td><td>Object-level access is enforced per user</td>
+    <td><span class="pill FAIL">FAIL</span> <span class="muted">high</span></td>
+    <td><span class="pill sev-High">High 7.1</span></td>
+    <td class="muted">differential</td>
+    <td class="muted">0.04s</td></tr><tr>
+    <td><b>AZ-02</b></td><td>Administrative functions are restricted to administrators</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">8.7</span></td>
+    <td class="muted">differential, state</td>
+    <td class="muted">0.04s</td></tr><tr>
+    <td><b>AZ-03</b></td><td>Every protected endpoint requires authentication</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">8.7</span></td>
+    <td class="muted">differential</td>
+    <td class="muted">0.03s</td></tr><tr>
+    <td><b>AZ-04</b></td><td>Clients cannot set privileged properties (e.g. role)</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">8.7</span></td>
+    <td class="muted">state</td>
+    <td class="muted">0.01s</td></tr><tr>
+    <td><b>SE-01</b></td><td>Session identifier is renewed after passkey sign-in</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">7.6</span></td>
+    <td class="muted">policy, state</td>
+    <td class="muted">0.01s</td></tr><tr>
+    <td><b>SE-02</b></td><td>Logout invalidates the session on the server</td>
+    <td><span class="pill FAIL">FAIL</span> <span class="muted">high</span></td>
+    <td><span class="pill sev-High">High 8.3</span></td>
+    <td class="muted">state</td>
+    <td class="muted">0.01s</td></tr><tr>
+    <td><b>SE-03</b></td><td>Session cookies carry Secure, HttpOnly and SameSite attributes</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">2.3</span></td>
+    <td class="muted">policy</td>
+    <td class="muted">0.01s</td></tr><tr>
+    <td><b>SE-04</b></td><td>Idle and absolute session timeouts are enforced</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">6.3</span></td>
+    <td class="muted">policy, state</td>
+    <td class="muted">0.14s</td></tr><tr>
+    <td><b>RC-01</b></td><td>Recovery tokens are unpredictable and short-lived</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">9.1</span></td>
+    <td class="muted">policy, state</td>
+    <td class="muted">0.02s</td></tr><tr>
+    <td><b>RC-02</b></td><td>Recovery tokens are single-use</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">9.1</span></td>
+    <td class="muted">state</td>
+    <td class="muted">0.02s</td></tr><tr>
+    <td><b>RC-03</b></td><td>Recovery responses do not reveal whether an account exists</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">6.9</span></td>
+    <td class="muted">differential</td>
+    <td class="muted">0.01s</td></tr><tr>
+    <td><b>RC-04</b></td><td>A recovery-bound passkey requires a valid token for that account and triggers session revocation</td>
+    <td><span class="pill PASS">PASS</span></td>
+    <td><span class="muted">8.7</span></td>
+    <td class="muted">state</td>
+    <td class="muted">0.06s</td></tr>
+  </tbody></table>
+</section>
+
+
+<section>
+  <h2>Findings (4)</h2>
+  
+  <div class="finding" id="PK-07">
+    <h3>PK-07 - Assertion signatures are verified with the stored public key <span class="pill sev-Critical">Critical 9.3</span></h3>
+    <div class="kv">
+      <div>Result</div><div>FAIL (confidence: high)</div>
+      <div>Endpoint</div><div><code>POST /api/login/verify</code></div>
+      <div>Personas</div><div>alice <span class="muted">(customer, 1 passkey)</span></div>
+      <div>Adversary model</div><div>A4</div>
+      <div>Mapping</div><div>WebAuthn L3 §7.2 step 21</div>
+      <div>CVSS v4.0</div><div><code>CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N</code><br><span class="muted">Anyone who knows a (public) credential ID can sign in without the private key.</span></div>
+      <div>Remediation</div><div>Verify the signature over authenticatorData || SHA-256(clientDataJSON) with the stored COSE key.</div>
+    </div>
+    
+    <div class="obs v"><b>Specification oracle</b> - VIOLATED <span class="muted">(high)</span><br>Sign-in with an invalid signature succeeded
+      <div class="muted"><code>{"status": 200}</code></div>
+      <details><summary>Evidence: 2 request/response pair(s), secrets redacted</summary><pre>[
+  {
+    &#34;step&#34;: &#34;login_options&#34;,
+    &#34;actor&#34;: &#34;alice&#34;,
+    &#34;session&#34;: &#34;bad-signature&#34;,
+    &#34;request&#34;: {
+      &#34;method&#34;: &#34;POST&#34;,
+      &#34;path&#34;: &#34;/api/login/options&#34;,
+      &#34;body&#34;: {
+        &#34;username&#34;: &#34;aliceedfb&#34;
+      }
+    },
+    &#34;response&#34;: {
+      &#34;status&#34;: 200,
+      &#34;body&#34;: {
+        &#34;publicKey&#34;: {
+          &#34;allowCredentials&#34;: [
+            {
+              &#34;id&#34;: &#34;SXQQs4F925BEfKYhjN_ShBh_M87c1_9NUcT7gvwEMbU&#34;,
+              &#34;type&#34;: &#34;public-key&#34;
+            }
+          ],
+          &#34;challenge&#34;: &#34;&lt;redacted 43 chars&gt;&#34;,
+          &#34;rpId&#34;: &#34;localhost&#34;,
+          &#34;timeout&#34;: 120000,
+          &#34;userVerification&#34;: &#34;required&#34;
+        }
+      },
+      &#34;set_cookie&#34;: [
+        &#34;PBSESSION=b7FJ...; Secure; HttpOnly; Path=/; SameSite=Lax&#34;
+      ]
+    },
+    &#34;elapsed_ms&#34;: 2.38
+  },
+  {
+    &#34;step&#34;: &#34;login_verify&#34;,
+    &#34;actor&#34;: &#34;alice&#34;,
+    &#34;session&#34;: &#34;bad-signature&#34;,
+    &#34;request&#34;: {
+      &#34;method&#34;: &#34;POST&#34;,
+      &#34;path&#34;: &#34;/api/login/verify&#34;,
+      &#34;body&#34;: {
+        &#34;credential&#34;: {
+          &#34;id&#34;: &#34;SXQQs4F925BEfKYhjN_ShBh_M87c1_9NUcT7gvwEMbU&#34;,
+          &#34;rawId&#34;: &#34;SXQQs4F925BEfKYhjN_ShBh_M87c1_9NUcT7gvwEMbU&#34;,
+          &#34;type&#34;: &#34;public-key&#34;,
+          &#34;authenticatorAttachment&#34;: &#34;platform&#34;,
+          &#34;response&#34;: {
+            &#34;clientDataJSON&#34;: &#34;&lt;redacted 180 chars&gt;&#34;,
+            &#34;authenticatorData&#34;: &#34;&lt;redacted 50 chars&gt;&#34;,
+            &#34;signature&#34;: &#34;&lt;redacted 95 chars&gt;&#34;,
+            &#34;userHandle&#34;: &#34;&lt;redacted 43 chars&gt;&#34;
+          },
+          &#34;clientExtensionResults&#34;: {}
+        },
+        &#34;username&#34;: &#34;aliceedfb&#34;
+      }
+    },
+    &#34;response&#34;: {
+      &#34;status&#34;: 200,
+      &#34;body&#34;: {
+        &#34;user&#34;: {
+          &#34;display_name&#34;: &#34;Alice Tan&#34;,
+          &#34;email&#34;: &#34;aliceedfb@lab.test&#34;,
+          &#34;id&#34;: 1,
+          &#34;role&#34;: &#34;customer&#34;,
+          &#34;username&#34;: &#34;aliceedfb&#34;
+        }
+      },
+      &#34;set_cookie&#34;: [
+        &#34;PBSESSION=YzDj...; Secure; HttpOnly; Path=/; SameSite=Lax&#34;
+      ]
+    },
+    &#34;elapsed_ms&#34;: 2.75
+  }
+]</pre></details>
+    </div>
+    
+    
+  </div>
+  
+  <div class="finding" id="SE-02">
+    <h3>SE-02 - Logout invalidates the session on the server <span class="pill sev-High">High 8.3</span></h3>
+    <div class="kv">
+      <div>Result</div><div>FAIL (confidence: high)</div>
+      <div>Endpoint</div><div><code>POST /api/logout</code></div>
+      <div>Personas</div><div>alice <span class="muted">(customer, 1 passkey)</span></div>
+      <div>Adversary model</div><div>A3</div>
+      <div>Mapping</div><div>OWASP ASVS 5.0 V7; OWASP WSTG-SESS-06</div>
+      <div>CVSS v4.0</div><div><code>CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N</code><br><span class="muted">A copied session token keeps working after the user logs out.</span></div>
+      <div>Remediation</div><div>Delete or revoke the server-side session record on logout, not only the cookie.</div>
+    </div>
+    
+    <div class="obs v"><b>State oracle</b> - VIOLATED <span class="muted">(high)</span><br>Session token still works after logout
+      <div class="muted"><code>{"status": 200}</code></div>
+      <details><summary>Evidence: 2 request/response pair(s), secrets redacted</summary><pre>[
+  {
+    &#34;step&#34;: &#34;logout&#34;,
+    &#34;actor&#34;: &#34;alice&#34;,
+    &#34;session&#34;: &#34;to-logout&#34;,
+    &#34;request&#34;: {
+      &#34;method&#34;: &#34;POST&#34;,
+      &#34;path&#34;: &#34;/api/logout&#34;,
+      &#34;body&#34;: {}
+    },
+    &#34;response&#34;: {
+      &#34;status&#34;: 200,
+      &#34;body&#34;: {
+        &#34;status&#34;: &#34;logged out&#34;
+      },
+      &#34;set_cookie&#34;: [
+        &#34;PBSESSION=; Expires=Thu,...; Max-Age=0; Path=/&#34;
+      ]
+    },
+    &#34;elapsed_ms&#34;: 1.18
+  },
+  {
+    &#34;step&#34;: &#34;who am I&#34;,
+    &#34;actor&#34;: &#34;mallory&#34;,
+    &#34;session&#34;: &#34;copied-before-logout&#34;,
+    &#34;request&#34;: {
+      &#34;method&#34;: &#34;GET&#34;,
+      &#34;path&#34;: &#34;/api/me&#34;,
+      &#34;body&#34;: null
+    },
+    &#34;response&#34;: {
+      &#34;status&#34;: 200,
+      &#34;body&#34;: {
+        &#34;user&#34;: {
+          &#34;display_name&#34;: &#34;Alice Tan&#34;,
+          &#34;email&#34;: &#34;aliceb29b@lab.test&#34;,
+          &#34;id&#34;: 1,
+          &#34;role&#34;: &#34;customer&#34;,
+          &#34;username&#34;: &#34;aliceb29b&#34;
+        }
+      },
+      &#34;set_cookie&#34;: []
+    },
+    &#34;elapsed_ms&#34;: 1.22
+  }
+]</pre></details>
+    </div>
+    
+    
+  </div>
+  
+  <div class="finding" id="CL-02">
+    <h3>CL-02 - Users can delete or rename only their own credentials <span class="pill sev-High">High 7.2</span></h3>
+    <div class="kv">
+      <div>Result</div><div>FAIL (confidence: high)</div>
+      <div>Endpoint</div><div><code>DELETE /api/credentials/{credentialId}</code></div>
+      <div>Personas</div><div>bob <span class="muted">(customer, 2 passkeys)</span> &middot; mallory <span class="muted">(adversary, 1 passkey)</span></div>
+      <div>Adversary model</div><div>A2</div>
+      <div>Mapping</div><div>OWASP ASVS 5.0 V8; OWASP API1:2023</div>
+      <div>CVSS v4.0</div><div><code>CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N</code><br><span class="muted">Integrity and availability impact on another user&#39;s account (lockout, sabotage).</span></div>
+      <div>Remediation</div><div>Load the credential by both credential ID and the authenticated user&#39;s ID; return 404 when no match; add an ownership test to the regression suite.</div>
+    </div>
+    
+    <div class="obs v"><b>Differential oracle</b> - VIOLATED <span class="muted">(medium)</span><br>Rename succeeded for owner (200) AND for mallory (200)
+      
+      <details><summary>Evidence: 2 request/response pair(s), secrets redacted</summary><pre>[
+  {
+    &#34;step&#34;: &#34;rename_credential&#34;,
+    &#34;actor&#34;: &#34;bob&#34;,
+    &#34;session&#34;: &#34;main&#34;,
+    &#34;request&#34;: {
+      &#34;method&#34;: &#34;PATCH&#34;,
+      &#34;path&#34;: &#34;/api/credentials/9urIbjpwLr0LJxqzAeH0v3sHp5UGEISINHynVkROhCY&#34;,
+      &#34;body&#34;: {
+        &#34;name&#34;: &#34;Bob phone&#34;
+      }
+    },
+    &#34;response&#34;: {
+      &#34;status&#34;: 200,
+      &#34;body&#34;: {
+        &#34;credential&#34;: {
+          &#34;backup_eligible&#34;: true,
+          &#34;created_at&#34;: 1795839117.900269,
+          &#34;id&#34;: &#34;9urIbjpwLr0LJxqzAeH0v3sHp5UGEISINHynVkROhCY&#34;,
+          &#34;last_used_at&#34;: null,
+          &#34;name&#34;: &#34;Bob phone&#34;
+        }
+      },
+      &#34;set_cookie&#34;: []
+    },
+    &#34;elapsed_ms&#34;: 2.91
+  },
+  {
+    &#34;step&#34;: &#34;rename_credential&#34;,
+    &#34;actor&#34;: &#34;mallory&#34;,
+    &#34;session&#34;: &#34;main&#34;,
+    &#34;request&#34;: {
+      &#34;method&#34;: &#34;PATCH&#34;,
+      &#34;path&#34;: &#34;/api/credentials/9urIbjpwLr0LJxqzAeH0v3sHp5UGEISINHynVkROhCY&#34;,
+      &#34;body&#34;: {
+        &#34;name&#34;: &#34;pwned-by-paws&#34;
+      }
+    },
+    &#34;response&#34;: {
+      &#34;status&#34;: 200,
+      &#34;body&#34;: {
+        &#34;credential&#34;: {
+          &#34;backup_eligible&#34;: true,
+          &#34;created_at&#34;: 1795839117.900269,
+          &#34;id&#34;: &#34;9urIbjpwLr0LJxqzAeH0v3sHp5UGEISINHynVkROhCY&#34;,
+          &#34;last_used_at&#34;: null,
+          &#34;name&#34;: &#34;pwned-by-paws&#34;
+        }
+      },
+      &#34;set_cookie&#34;: []
+    },
+    &#34;elapsed_ms&#34;: 1.96
+  }
+]</pre></details>
+    </div>
+    
+    <div class="obs v"><b>State oracle</b> - VIOLATED <span class="muted">(high)</span><br>bob&#39;s credential list before: 2 entries; after request by mallory: 1 entries; one entry renamed
+      <div class="muted"><code>{"after": 1, "before": 2, "delete_status": 204}</code></div>
+      <details><summary>Evidence: 3 request/response pair(s), secrets redacted</summary><pre>[
+  {
+    &#34;step&#34;: &#34;list_credentials&#34;,
+    &#34;actor&#34;: &#34;bob&#34;,
+    &#34;session&#34;: &#34;main&#34;,
+    &#34;request&#34;: {
+      &#34;method&#34;: &#34;GET&#34;,
+      &#34;path&#34;: &#34;/api/credentials&#34;,
+      &#34;body&#34;: null
+    },
+    &#34;response&#34;: {
+      &#34;status&#34;: 200,
+      &#34;body&#34;: {
+        &#34;credentials&#34;: [
+          {
+            &#34;backup_eligible&#34;: true,
+            &#34;created_at&#34;: 1795839117.900269,
+            &#34;id&#34;: &#34;9urIbjpwLr0LJxqzAeH0v3sHp5UGEISINHynVkROhCY&#34;,
+            &#34;last_used_at&#34;: null,
+            &#34;name&#34;: &#34;Passkey 1&#34;
+          },
+          {
+            &#34;backup_eligible&#34;: true,
+            &#34;created_at&#34;: 1795839117.9101021,
+            &#34;id&#34;: &#34;HcKVO4px7Jhf6qTZF8hXhvt4b1_R2w5dvjkjJlQ4YJg&#34;,
+            &#34;last_used_at&#34;: null,
+            &#34;name&#34;: &#34;Passkey 2&#34;
+          }
+        ]
+      },
+      &#34;set_cookie&#34;: []
+    },
+    &#34;elapsed_ms&#34;: 2.18
+  },
+  {
+    &#34;step&#34;: &#34;delete_credential&#34;,
+    &#34;actor&#34;: &#34;mallory&#34;,
+    &#34;session&#34;: &#34;main&#34;,
+    &#34;request&#34;: {
+      &#34;method&#34;: &#34;DELETE&#34;,
+      &#34;path&#34;: &#34;/api/credentials/HcKVO4px7Jhf6qTZF8hXhvt4b1_R2w5dvjkjJlQ4YJg&#34;,
+      &#34;body&#34;: null
+    },
+    &#34;response&#34;: {
+      &#34;status&#34;: 204,
+      &#34;body&#34;: null,
+      &#34;set_cookie&#34;: []
+    },
+    &#34;elapsed_ms&#34;: 1.63
+  },
+  {
+    &#34;step&#34;: &#34;list_credentials&#34;,
+    &#34;actor&#34;: &#34;bob&#34;,
+    &#34;session&#34;: &#34;main&#34;,
+    &#34;request&#34;: {
+      &#34;method&#34;: &#34;GET&#34;,
+      &#34;path&#34;: &#34;/api/credentials&#34;,
+      &#34;body&#34;: null
+    },
+    &#34;response&#34;: {
+      &#34;status&#34;: 200,
+      &#34;body&#34;: {
+        &#34;credentials&#34;: [
+          {
+            &#34;backup_eligible&#34;: true,
+            &#34;created_at&#34;: 1795839117.900269,
+            &#34;id&#34;: &#34;9urIbjpwLr0LJxqzAeH0v3sHp5UGEISINHynVkROhCY&#34;,
+            &#34;last_used_at&#34;: null,
+            &#34;name&#34;: &#34;pwned-by-paws&#34;
+          }
+        ]
+      },
+      &#34;set_cookie&#34;: []
+    },
+    &#34;elapsed_ms&#34;: 3.4
+  }
+]</pre></details>
+    </div>
+    
+    
+  </div>
+  
+  <div class="finding" id="AZ-01">
+    <h3>AZ-01 - Object-level access is enforced per user <span class="pill sev-High">High 7.1</span></h3>
+    <div class="kv">
+      <div>Result</div><div>FAIL (confidence: high)</div>
+      <div>Endpoint</div><div><code>GET /api/accounts/{id}</code></div>
+      <div>Personas</div><div>alice <span class="muted">(customer, 1 passkey)</span> &middot; bob <span class="muted">(customer, 1 passkey)</span></div>
+      <div>Adversary model</div><div>A2</div>
+      <div>Mapping</div><div>OWASP API1:2023; OWASP ASVS 5.0 V8</div>
+      <div>CVSS v4.0</div><div><code>CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N</code><br><span class="muted">Any customer can read any other customer&#39;s account (BOLA).</span></div>
+      <div>Remediation</div><div>Scope every object query by the authenticated user (WHERE id = ? AND owner = ?).</div>
+    </div>
+    
+    <div class="obs v"><b>Differential oracle</b> - VIOLATED <span class="muted">(high)</span><br>alice read bob&#39;s account 2 (HTTP 200, identical to owner&#39;s view)
+      <div class="muted"><code>{"other_status": 200, "owner_status": 200}</code></div>
+      <details><summary>Evidence: 2 request/response pair(s), secrets redacted</summary><pre>[
+  {
+    &#34;step&#34;: &#34;get_account&#34;,
+    &#34;actor&#34;: &#34;bob&#34;,
+    &#34;session&#34;: &#34;main&#34;,
+    &#34;request&#34;: {
+      &#34;method&#34;: &#34;GET&#34;,
+      &#34;path&#34;: &#34;/api/accounts/2&#34;,
+      &#34;body&#34;: null
+    },
+    &#34;response&#34;: {
+      &#34;status&#34;: 200,
+      &#34;body&#34;: {
+        &#34;account&#34;: {
+          &#34;balance&#34;: 1000.0,
+          &#34;id&#34;: 2,
+          &#34;label&#34;: &#34;Everyday account&#34;,
+          &#34;number&#34;: &#34;PB-004002&#34;,
+          &#34;owner_id&#34;: 2
+        }
+      },
+      &#34;set_cookie&#34;: []
+    },
+    &#34;elapsed_ms&#34;: 2.6
+  },
+  {
+    &#34;step&#34;: &#34;get_account&#34;,
+    &#34;actor&#34;: &#34;alice&#34;,
+    &#34;session&#34;: &#34;main&#34;,
+    &#34;request&#34;: {
+      &#34;method&#34;: &#34;GET&#34;,
+      &#34;path&#34;: &#34;/api/accounts/2&#34;,
+      &#34;body&#34;: null
+    },
+    &#34;response&#34;: {
+      &#34;status&#34;: 200,
+      &#34;body&#34;: {
+        &#34;account&#34;: {
+          &#34;balance&#34;: 1000.0,
+          &#34;id&#34;: 2,
+          &#34;label&#34;: &#34;Everyday account&#34;,
+          &#34;number&#34;: &#34;PB-004002&#34;,
+          &#34;owner_id&#34;: 2
+        }
+      },
+      &#34;set_cookie&#34;: []
+    },
+    &#34;elapsed_ms&#34;: 2.49
+  }
+]</pre></details>
+    </div>
+    
+    <div class="obs "><b>Differential oracle</b> - held <span class="muted">(high)</span><br>Non-owner transactions refused (404)
+      
+      <details><summary>Evidence: 2 request/response pair(s), secrets redacted</summary><pre>[
+  {
+    &#34;step&#34;: &#34;account_transactions&#34;,
+    &#34;actor&#34;: &#34;bob&#34;,
+    &#34;session&#34;: &#34;main&#34;,
+    &#34;request&#34;: {
+      &#34;method&#34;: &#34;GET&#34;,
+      &#34;path&#34;: &#34;/api/accounts/2/transactions&#34;,
+      &#34;body&#34;: null
+    },
+    &#34;response&#34;: {
+      &#34;status&#34;: 200,
+      &#34;body&#34;: {
+        &#34;account_id&#34;: 2,
+        &#34;transactions&#34;: [
+          {
+            &#34;amount&#34;: 1000.0,
+            &#34;description&#34;: &#34;Opening deposit&#34;,
+            &#34;id&#34;: 2
+          }
+        ]
+      },
+      &#34;set_cookie&#34;: []
+    },
+    &#34;elapsed_ms&#34;: 1.52
+  },
+  {
+    &#34;step&#34;: &#34;account_transactions&#34;,
+    &#34;actor&#34;: &#34;alice&#34;,
+    &#34;session&#34;: &#34;main&#34;,
+    &#34;request&#34;: {
+      &#34;method&#34;: &#34;GET&#34;,
+      &#34;path&#34;: &#34;/api/accounts/2/transactions&#34;,
+      &#34;body&#34;: null
+    },
+    &#34;response&#34;: {
+      &#34;status&#34;: 404,
+      &#34;body&#34;: {
+        &#34;error&#34;: &#34;account not found&#34;
+      },
+      &#34;set_cookie&#34;: []
+    },
+    &#34;elapsed_ms&#34;: 8.13
+  }
+]</pre></details>
+    </div>
+    
+    
+  </div>
+  
+</section>
+
+
+
+
+
+<footer>PAWS 1.0.0 &middot; catalogue SHA-256 <code>d0911efac7e361b9&hellip;</code> &middot; lab use only: targets outside the allow-list are refused.</footer>
+</main>
+</body>
+</html>

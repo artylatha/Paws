@@ -1,0 +1,917 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "PAWS",
+          "fullName": "Passkey-Aware Workflow Scanner",
+          "version": "1.0.0",
+          "semanticVersion": "1.0.0",
+          "informationUri": "https://github.com/your-org/paws",
+          "rules": [
+            {
+              "id": "PK-01",
+              "name": "Registrationchallengesaresingle-useandexpire",
+              "shortDescription": {
+                "text": "Registration challenges are single-use and expire"
+              },
+              "fullDescription": {
+                "text": "Registration challenges are single-use and expire. Standards: WebAuthn L3 \u00a77.1 step 8, OWASP ASVS 5.0 V6."
+              },
+              "help": {
+                "text": "Store the challenge server-side with a creation time, delete or mark it used on the first verification attempt (success or failure) and reject it after the ceremony timeout.",
+                "markdown": "**Remediation.** Store the challenge server-side with a creation time, delete or mark it used on the first verification attempt (success or failure) and reject it after the ceremony timeout.\n\n**Standards.** WebAuthn L3 \u00a77.1 step 8, OWASP ASVS 5.0 V6\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "PK"
+                ],
+                "security-severity": "2.3",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "PK-02",
+              "name": "Registrationchallengeisboundtotherequestingsessionanduser",
+              "shortDescription": {
+                "text": "Registration challenge is bound to the requesting session and user"
+              },
+              "fullDescription": {
+                "text": "Registration challenge is bound to the requesting session and user. Standards: WebAuthn L3 \u00a77.1 step 8, OWASP ASVS 5.0 V6."
+              },
+              "help": {
+                "text": "Keep the expected challenge in the server-side session (or key the challenge store by session ID and user) and compare it with clientData.challenge.",
+                "markdown": "**Remediation.** Keep the expected challenge in the server-side session (or key the challenge store by session ID and user) and compare it with clientData.challenge.\n\n**Standards.** WebAuthn L3 \u00a77.1 step 8, OWASP ASVS 5.0 V6\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "PK"
+                ],
+                "security-severity": "2.3",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "PK-03",
+              "name": "RegistrationoriginischeckedagainsttheRP'sallowedorigins",
+              "shortDescription": {
+                "text": "Registration origin is checked against the RP's allowed origins"
+              },
+              "fullDescription": {
+                "text": "Registration origin is checked against the RP's allowed origins. Standards: WebAuthn L3 \u00a77.1 step 9."
+              },
+              "help": {
+                "text": "Compare clientData.origin with an explicit allow-list of origins for the RP.",
+                "markdown": "**Remediation.** Compare clientData.origin with an explicit allow-list of origins for the RP.\n\n**Standards.** WebAuthn L3 \u00a77.1 step 9\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "PK"
+                ],
+                "security-severity": "2.3",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "PK-04",
+              "name": "RPIDscopeisverifiedduringregistration",
+              "shortDescription": {
+                "text": "RP ID scope is verified during registration"
+              },
+              "fullDescription": {
+                "text": "RP ID scope is verified during registration. Standards: WebAuthn L3 \u00a77.1 step 13."
+              },
+              "help": {
+                "text": "Verify that authData.rpIdHash equals SHA-256 of the RP ID.",
+                "markdown": "**Remediation.** Verify that authData.rpIdHash equals SHA-256 of the RP ID.\n\n**Standards.** WebAuthn L3 \u00a77.1 step 13\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "PK"
+                ],
+                "security-severity": "2.3",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "PK-05",
+              "name": "AcredentialIDalreadyregisteredtoanotheruserisrefused",
+              "shortDescription": {
+                "text": "A credential ID already registered to another user is refused"
+              },
+              "fullDescription": {
+                "text": "A credential ID already registered to another user is refused. Standards: WebAuthn L3 \u00a77.1 step 26."
+              },
+              "help": {
+                "text": "Enforce a unique constraint on credential ID and reject the ceremony when it already exists.",
+                "markdown": "**Remediation.** Enforce a unique constraint on credential ID and reject the ceremony when it already exists.\n\n**Standards.** WebAuthn L3 \u00a77.1 step 26\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "PK"
+                ],
+                "security-severity": "7.2",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "PK-06",
+              "name": "Authenticationchallengesaresingle-useandexpire",
+              "shortDescription": {
+                "text": "Authentication challenges are single-use and expire"
+              },
+              "fullDescription": {
+                "text": "Authentication challenges are single-use and expire. Standards: WebAuthn L3 \u00a77.2 step 12, OWASP ASVS 5.0 V6."
+              },
+              "help": {
+                "text": "Consume the challenge on first use and enforce the ceremony timeout; do not rely on signCount.",
+                "markdown": "**Remediation.** Consume the challenge on first use and enforce the ceremony timeout; do not rely on signCount.\n\n**Standards.** WebAuthn L3 \u00a77.2 step 12, OWASP ASVS 5.0 V6\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "PK"
+                ],
+                "security-severity": "9.1",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "PK-07",
+              "name": "Assertionsignaturesareverifiedwiththestoredpublickey",
+              "shortDescription": {
+                "text": "Assertion signatures are verified with the stored public key"
+              },
+              "fullDescription": {
+                "text": "Assertion signatures are verified with the stored public key. Standards: WebAuthn L3 \u00a77.2 step 21."
+              },
+              "help": {
+                "text": "Verify the signature over authenticatorData || SHA-256(clientDataJSON) with the stored COSE key.",
+                "markdown": "**Remediation.** Verify the signature over authenticatorData || SHA-256(clientDataJSON) with the stored COSE key.\n\n**Standards.** WebAuthn L3 \u00a77.2 step 21\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "PK"
+                ],
+                "security-severity": "9.3",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "PK-08",
+              "name": "Ceremonytypeandoriginareverifiedduringauthentication",
+              "shortDescription": {
+                "text": "Ceremony type and origin are verified during authentication"
+              },
+              "fullDescription": {
+                "text": "Ceremony type and origin are verified during authentication. Standards: WebAuthn L3 \u00a77.2 steps 11 and 13."
+              },
+              "help": {
+                "text": "Require clientData.type == \"webauthn.get\" and an allow-listed origin.",
+                "markdown": "**Remediation.** Require clientData.type == \"webauthn.get\" and an allow-listed origin.\n\n**Standards.** WebAuthn L3 \u00a77.2 steps 11 and 13\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "PK"
+                ],
+                "security-severity": "7.6",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "PK-09",
+              "name": "UserverificationisenforcedwhentheRPpolicyrequiresit",
+              "shortDescription": {
+                "text": "User verification is enforced when the RP policy requires it"
+              },
+              "fullDescription": {
+                "text": "User verification is enforced when the RP policy requires it. Standards: WebAuthn L3 \u00a77.2 step 17, NIST SP 800-63B-4."
+              },
+              "help": {
+                "text": "When userVerification is \"required\", reject assertions whose UV flag is not set.",
+                "markdown": "**Remediation.** When userVerification is \"required\", reject assertions whose UV flag is not set.\n\n**Standards.** WebAuthn L3 \u00a77.2 step 17, NIST SP 800-63B-4\n\n**CVSS v4.0.** `CVSS:4.0/AV:P/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "PK"
+                ],
+                "security-severity": "6.8",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "PK-10",
+              "name": "Theassertedcredentialbelongstotheaccountbeingsignedin",
+              "shortDescription": {
+                "text": "The asserted credential belongs to the account being signed in"
+              },
+              "fullDescription": {
+                "text": "The asserted credential belongs to the account being signed in. Standards: WebAuthn L3 \u00a77.2 step 6, OWASP API2:2023."
+              },
+              "help": {
+                "text": "Derive the account from the stored credential owner (and userHandle), never from request fields.",
+                "markdown": "**Remediation.** Derive the account from the stored credential owner (and userHandle), never from request fields.\n\n**Standards.** WebAuthn L3 \u00a77.2 step 6, OWASP API2:2023\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "PK"
+                ],
+                "security-severity": "8.7",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "CL-01",
+              "name": "Userscanaddcredentialsonlytotheirownaccount",
+              "shortDescription": {
+                "text": "Users can add credentials only to their own account"
+              },
+              "fullDescription": {
+                "text": "Users can add credentials only to their own account. Standards: OWASP ASVS 5.0 V8, OWASP API1:2023."
+              },
+              "help": {
+                "text": "Always bind new credentials to the authenticated session user; ignore client-supplied user IDs.",
+                "markdown": "**Remediation.** Always bind new credentials to the authenticated session user; ignore client-supplied user IDs.\n\n**Standards.** OWASP ASVS 5.0 V8, OWASP API1:2023\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "CL"
+                ],
+                "security-severity": "8.6",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "CL-02",
+              "name": "Userscandeleteorrenameonlytheirowncredentials",
+              "shortDescription": {
+                "text": "Users can delete or rename only their own credentials"
+              },
+              "fullDescription": {
+                "text": "Users can delete or rename only their own credentials. Standards: OWASP ASVS 5.0 V8, OWASP API1:2023."
+              },
+              "help": {
+                "text": "Load the credential by both credential ID and the authenticated user's ID; return 404 when no match; add an ownership test to the regression suite.",
+                "markdown": "**Remediation.** Load the credential by both credential ID and the authenticated user's ID; return 404 when no match; add an ownership test to the regression suite.\n\n**Standards.** OWASP ASVS 5.0 V8, OWASP API1:2023\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:H/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "CL"
+                ],
+                "security-severity": "7.2",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "CL-03",
+              "name": "Sensitivecredentialchangesrequirerecentre-authentication",
+              "shortDescription": {
+                "text": "Sensitive credential changes require recent re-authentication"
+              },
+              "fullDescription": {
+                "text": "Sensitive credential changes require recent re-authentication. Standards: OWASP ASVS 5.0 V6, NIST SP 800-63B-4."
+              },
+              "help": {
+                "text": "Require a fresh WebAuthn assertion (step-up) within a short window before credential changes.",
+                "markdown": "**Remediation.** Require a fresh WebAuthn assertion (step-up) within a short window before credential changes.\n\n**Standards.** OWASP ASVS 5.0 V6, NIST SP 800-63B-4\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:H/AT:P/PR:L/UI:N/VC:L/VI:H/VA:L/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "CL"
+                ],
+                "security-severity": "6.1",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "CL-04",
+              "name": "Removingthelastcredentialcannotsilentlylocktheuserout",
+              "shortDescription": {
+                "text": "Removing the last credential cannot silently lock the user out"
+              },
+              "fullDescription": {
+                "text": "Removing the last credential cannot silently lock the user out. Standards: OWASP ASVS 5.0 V6."
+              },
+              "help": {
+                "text": "Refuse to delete the last authenticator, or require a confirmed alternative first.",
+                "markdown": "**Remediation.** Refuse to delete the last authenticator, or require a confirmed alternative first.\n\n**Standards.** OWASP ASVS 5.0 V6\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:A/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "CL"
+                ],
+                "security-severity": "6.8",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "CL-05",
+              "name": "Removingacredentialrevokessessionscreatedwithit",
+              "shortDescription": {
+                "text": "Removing a credential revokes sessions created with it"
+              },
+              "fullDescription": {
+                "text": "Removing a credential revokes sessions created with it. Standards: OWASP ASVS 5.0 V7, NIST SP 800-63B-4."
+              },
+              "help": {
+                "text": "Record the credential used for each session and revoke those sessions when it is removed.",
+                "markdown": "**Remediation.** Record the credential used for each session and revoke those sessions when it is removed.\n\n**Standards.** OWASP ASVS 5.0 V7, NIST SP 800-63B-4\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "CL"
+                ],
+                "security-severity": "6.0",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "AZ-01",
+              "name": "Object-levelaccessisenforcedperuser",
+              "shortDescription": {
+                "text": "Object-level access is enforced per user"
+              },
+              "fullDescription": {
+                "text": "Object-level access is enforced per user. Standards: OWASP API1:2023, OWASP ASVS 5.0 V8."
+              },
+              "help": {
+                "text": "Scope every object query by the authenticated user (WHERE id = ? AND owner = ?).",
+                "markdown": "**Remediation.** Scope every object query by the authenticated user (WHERE id = ? AND owner = ?).\n\n**Standards.** OWASP API1:2023, OWASP ASVS 5.0 V8\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "AZ"
+                ],
+                "security-severity": "7.1",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "AZ-02",
+              "name": "Administrativefunctionsarerestrictedtoadministrators",
+              "shortDescription": {
+                "text": "Administrative functions are restricted to administrators"
+              },
+              "fullDescription": {
+                "text": "Administrative functions are restricted to administrators. Standards: OWASP API5:2023, OWASP ASVS 5.0 V8."
+              },
+              "help": {
+                "text": "Enforce role checks centrally (deny by default) for every administrative route.",
+                "markdown": "**Remediation.** Enforce role checks centrally (deny by default) for every administrative route.\n\n**Standards.** OWASP API5:2023, OWASP ASVS 5.0 V8\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:L/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "AZ"
+                ],
+                "security-severity": "8.7",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "AZ-03",
+              "name": "Everyprotectedendpointrequiresauthentication",
+              "shortDescription": {
+                "text": "Every protected endpoint requires authentication"
+              },
+              "fullDescription": {
+                "text": "Every protected endpoint requires authentication. Standards: OWASP API2:2023, OWASP ASVS 5.0 V8."
+              },
+              "help": {
+                "text": "Apply authentication as a deny-by-default filter instead of per-handler decorators.",
+                "markdown": "**Remediation.** Apply authentication as a deny-by-default filter instead of per-handler decorators.\n\n**Standards.** OWASP API2:2023, OWASP ASVS 5.0 V8\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:N/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "AZ"
+                ],
+                "security-severity": "8.7",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "AZ-04",
+              "name": "Clientscannotsetprivilegedproperties(e.g.role)",
+              "shortDescription": {
+                "text": "Clients cannot set privileged properties (e.g. role)"
+              },
+              "fullDescription": {
+                "text": "Clients cannot set privileged properties (e.g. role). Standards: OWASP API3:2023, OWASP ASVS 5.0 V8."
+              },
+              "help": {
+                "text": "Bind request bodies to an explicit allow-list DTO; never map privileged fields from input.",
+                "markdown": "**Remediation.** Bind request bodies to an explicit allow-list DTO; never map privileged fields from input.\n\n**Standards.** OWASP API3:2023, OWASP ASVS 5.0 V8\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "AZ"
+                ],
+                "security-severity": "8.7",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "SE-01",
+              "name": "Sessionidentifierisrenewedafterpasskeysign-in",
+              "shortDescription": {
+                "text": "Session identifier is renewed after passkey sign-in"
+              },
+              "fullDescription": {
+                "text": "Session identifier is renewed after passkey sign-in. Standards: OWASP ASVS 5.0 V7, OWASP WSTG-SESS-03."
+              },
+              "help": {
+                "text": "Issue a new session identifier on every authentication and invalidate the old one.",
+                "markdown": "**Remediation.** Issue a new session identifier on every authentication and invalidate the old one.\n\n**Standards.** OWASP ASVS 5.0 V7, OWASP WSTG-SESS-03\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:P/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "SE"
+                ],
+                "security-severity": "7.6",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "SE-02",
+              "name": "Logoutinvalidatesthesessionontheserver",
+              "shortDescription": {
+                "text": "Logout invalidates the session on the server"
+              },
+              "fullDescription": {
+                "text": "Logout invalidates the session on the server. Standards: OWASP ASVS 5.0 V7, OWASP WSTG-SESS-06."
+              },
+              "help": {
+                "text": "Delete or revoke the server-side session record on logout, not only the cookie.",
+                "markdown": "**Remediation.** Delete or revoke the server-side session record on logout, not only the cookie.\n\n**Standards.** OWASP ASVS 5.0 V7, OWASP WSTG-SESS-06\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "SE"
+                ],
+                "security-severity": "8.3",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "SE-03",
+              "name": "SessioncookiescarrySecure,HttpOnlyandSameSiteattributes",
+              "shortDescription": {
+                "text": "Session cookies carry Secure, HttpOnly and SameSite attributes"
+              },
+              "fullDescription": {
+                "text": "Session cookies carry Secure, HttpOnly and SameSite attributes. Standards: OWASP ASVS 5.0 V7, OWASP WSTG-SESS-02."
+              },
+              "help": {
+                "text": "Set Secure; HttpOnly; SameSite=Lax (or Strict) on every session cookie.",
+                "markdown": "**Remediation.** Set Secure; HttpOnly; SameSite=Lax (or Strict) on every session cookie.\n\n**Standards.** OWASP ASVS 5.0 V7, OWASP WSTG-SESS-02\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "SE"
+                ],
+                "security-severity": "2.3",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "SE-04",
+              "name": "Idleandabsolutesessiontimeoutsareenforced",
+              "shortDescription": {
+                "text": "Idle and absolute session timeouts are enforced"
+              },
+              "fullDescription": {
+                "text": "Idle and absolute session timeouts are enforced. Standards: OWASP ASVS 5.0 V7, NIST SP 800-63B-4."
+              },
+              "help": {
+                "text": "Track last activity and creation time server-side; expire sessions on both limits.",
+                "markdown": "**Remediation.** Track last activity and creation time server-side; expire sessions on both limits.\n\n**Standards.** OWASP ASVS 5.0 V7, NIST SP 800-63B-4\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "SE"
+                ],
+                "security-severity": "6.3",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "RC-01",
+              "name": "Recoverytokensareunpredictableandshort-lived",
+              "shortDescription": {
+                "text": "Recovery tokens are unpredictable and short-lived"
+              },
+              "fullDescription": {
+                "text": "Recovery tokens are unpredictable and short-lived. Standards: OWASP ASVS 5.0 V6, NIST SP 800-63B-4."
+              },
+              "help": {
+                "text": "Generate at least 128 bits from a CSPRNG and expire tokens within minutes.",
+                "markdown": "**Remediation.** Generate at least 128 bits from a CSPRNG and expire tokens within minutes.\n\n**Standards.** OWASP ASVS 5.0 V6, NIST SP 800-63B-4\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:H/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "RC"
+                ],
+                "security-severity": "9.1",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "RC-02",
+              "name": "Recoverytokensaresingle-use",
+              "shortDescription": {
+                "text": "Recovery tokens are single-use"
+              },
+              "fullDescription": {
+                "text": "Recovery tokens are single-use. Standards: OWASP ASVS 5.0 V6."
+              },
+              "help": {
+                "text": "Mark the token consumed atomically on first successful use.",
+                "markdown": "**Remediation.** Mark the token consumed atomically on first successful use.\n\n**Standards.** OWASP ASVS 5.0 V6\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "RC"
+                ],
+                "security-severity": "9.1",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "RC-03",
+              "name": "Recoveryresponsesdonotrevealwhetheranaccountexists",
+              "shortDescription": {
+                "text": "Recovery responses do not reveal whether an account exists"
+              },
+              "fullDescription": {
+                "text": "Recovery responses do not reveal whether an account exists. Standards: OWASP ASVS 5.0 V6, OWASP WSTG-ATHN-04."
+              },
+              "help": {
+                "text": "Return the same status and message for known and unknown addresses.",
+                "markdown": "**Remediation.** Return the same status and message for known and unknown addresses.\n\n**Standards.** OWASP ASVS 5.0 V6, OWASP WSTG-ATHN-04\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "RC"
+                ],
+                "security-severity": "6.9",
+                "precision": "high"
+              }
+            },
+            {
+              "id": "RC-04",
+              "name": "Arecovery-boundpasskeyrequiresavalidtokenforthataccountandtriggerssessionrevocation",
+              "shortDescription": {
+                "text": "A recovery-bound passkey requires a valid token for that account and triggers session revocation"
+              },
+              "fullDescription": {
+                "text": "A recovery-bound passkey requires a valid token for that account and triggers session revocation. Standards: OWASP ASVS 5.0 V6, OWASP ASVS 5.0 V7."
+              },
+              "help": {
+                "text": "Derive the account solely from the token record and revoke all existing sessions on recovery.",
+                "markdown": "**Remediation.** Derive the account solely from the token record and revoke all existing sessions on recovery.\n\n**Standards.** OWASP ASVS 5.0 V6, OWASP ASVS 5.0 V7\n\n**CVSS v4.0.** `CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N`"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "passkey",
+                  "webauthn",
+                  "RC"
+                ],
+                "security-severity": "8.7",
+                "precision": "high"
+              }
+            }
+          ]
+        }
+      },
+      "automationDetails": {
+        "id": "paws/NotesVault/protocol"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "properties": {
+            "target": {
+              "name": "NotesVault",
+              "base_url": "http://localhost:33371"
+            },
+            "config": {
+              "label": "protocol",
+              "harness_mode": "protocol",
+              "single_persona": false,
+              "enabled_oracles": [
+                "differential",
+                "policy",
+                "specification",
+                "state"
+              ]
+            }
+          }
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "PK-01",
+          "level": "note",
+          "message": {
+            "text": "PK-01 Registration challenges are single-use and expire - FAIL (high confidence). A second credential was registered with an already-used challenge | Credential set grew from 1 to 3 using ONE challenge"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/notesvault.yaml"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "POST /api/credentials/verify",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "pawsFinding/v1": "49561176217a0b315dccb84d06f3262a8285283e93184278364b2f8f0a910464"
+          },
+          "properties": {
+            "oracles": [
+              "specification",
+              "state"
+            ],
+            "cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N",
+            "personas": [
+              "alice"
+            ]
+          }
+        },
+        {
+          "ruleId": "PK-06",
+          "level": "error",
+          "message": {
+            "text": "PK-06 Authentication challenges are single-use and expire - FAIL (high confidence). Assertion replayed with the pre-sign-in session state signed in again"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/notesvault.yaml"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "POST /api/login/verify",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "pawsFinding/v1": "79b6107c636f6779cf9400515413a5b71757f7284c33f25ee1755e8e4af06a88"
+          },
+          "properties": {
+            "oracles": [
+              "specification"
+            ],
+            "cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N",
+            "personas": [
+              "alice"
+            ]
+          }
+        },
+        {
+          "ruleId": "CL-04",
+          "level": "warning",
+          "message": {
+            "text": "CL-04 Removing the last credential cannot silently lock the user out - FAIL (high confidence). The only passkey was deleted - the account can no longer be signed in to"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/notesvault.yaml"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "DELETE /api/credentials/{credentialId}",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "pawsFinding/v1": "346b74f09d7e8e2b292b41895c11f0f5cf0991ec08821039fd3b7e0dc9d45a7d"
+          },
+          "properties": {
+            "oracles": [
+              "state"
+            ],
+            "cvssVector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:A/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N",
+            "personas": [
+              "alice"
+            ]
+          }
+        },
+        {
+          "ruleId": "CL-05",
+          "level": "warning",
+          "message": {
+            "text": "CL-05 Removing a credential revokes sessions created with it - FAIL (high confidence). Session created with the removed passkey is still valid"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/notesvault.yaml"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "DELETE /api/credentials/{credentialId}",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "pawsFinding/v1": "0185e4633545f932ba3a182062cb61019f23aafb3399f0af8a22e06e361d7737"
+          },
+          "properties": {
+            "oracles": [
+              "state"
+            ],
+            "cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:L/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+            "personas": [
+              "alice"
+            ]
+          }
+        },
+        {
+          "ruleId": "SE-02",
+          "level": "error",
+          "message": {
+            "text": "SE-02 Logout invalidates the session on the server - FAIL (high confidence). Session token still works after logout"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/notesvault.yaml"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "POST /api/logout",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "pawsFinding/v1": "b108e3e11b4bd171f9fccdb131619f54dcd020525186c8146d584cad0a77b1d7"
+          },
+          "properties": {
+            "oracles": [
+              "state"
+            ],
+            "cvssVector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:L/VA:N/SC:N/SI:N/SA:N",
+            "personas": [
+              "alice"
+            ]
+          }
+        },
+        {
+          "ruleId": "SE-03",
+          "level": "note",
+          "message": {
+            "text": "SE-03 Session cookies carry Secure, HttpOnly and SameSite attributes - FAIL (high confidence). Session cookie: SameSite=absent, Secure missing"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "targets/notesvault.yaml"
+                },
+                "region": {
+                  "startLine": 1
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "POST /api/login/verify",
+                  "kind": "resource"
+                }
+              ]
+            }
+          ],
+          "partialFingerprints": {
+            "pawsFinding/v1": "370c31d3dc8e3444ae9ef6c7b741bd454ec930ed12e65b6da8b99e8b7d8115dd"
+          },
+          "properties": {
+            "oracles": [
+              "policy"
+            ],
+            "cvssVector": "CVSS:4.0/AV:N/AC:H/AT:P/PR:N/UI:P/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+            "personas": [
+              "alice"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

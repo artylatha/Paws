@@ -1,0 +1,9 @@
+{"@programName": "ZAP", "@version": "FORMAT FIXTURE - not a real scan result",
+ "site": [{"@name": "http://host.docker.internal:8080", "alerts": [
+   {"pluginid": "10010", "alert": "Cookie No HttpOnly Flag", "riskcode": "1",
+    "instances": [{"uri": "http://host.docker.internal:8080/api/login/options", "param": "PBSESSION"}]},
+   {"pluginid": "10054", "alert": "Cookie without SameSite Attribute", "riskcode": "1",
+    "instances": [{"uri": "http://host.docker.internal:8080/", "param": "tracking"}]},
+   {"pluginid": "10038", "alert": "Content Security Policy (CSP) Header Not Set", "riskcode": "2", "instances": [{}]},
+   {"pluginid": "99999", "alert": "Some Unknown Rule", "riskcode": "1", "instances": [{}]}
+ ]}]}

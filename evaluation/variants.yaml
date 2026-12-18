@@ -1,0 +1,24 @@
+# Evaluation corpus (proposal Table 8).
+# Single-weakness variants (one per check) are generated automatically.
+baseline:
+  id: BASE
+  flags: []
+  purpose: Negative control - any finding is a false positive
+
+multi:
+  - id: MULTI-1
+    name: Careless session handling
+    flags: [SE-01, SE-02, SE-04, CL-05]
+    purpose: Several session defects at once (masking check)
+  - id: MULTI-2
+    name: Broken access control
+    flags: [AZ-01, AZ-02, AZ-04, CL-01, CL-02]
+    purpose: Authorization defects that interact through roles and ownership
+  - id: MULTI-3
+    name: Weak ceremony and recovery
+    flags: [PK-01, PK-06, PK-09, RC-01, RC-02, RC-03]
+    purpose: Ceremony and recovery shortcuts typical of a rushed release
+
+# Blind variants are produced by a third party with evaluation/blind/seal.py
+# and stored in evaluation/blind/sealed/. See docs/07_EVALUATION.md.
+blind_dir: evaluation/blind/sealed

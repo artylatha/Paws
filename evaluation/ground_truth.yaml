@@ -1,0 +1,114 @@
+# Ground truth for the PasskeyBank benchmark (proposal §8.1).
+# For every seeded weakness: the vulnerable condition, the observable
+# behaviour a correct detector must see, and the evidence needed to confirm
+# it. Tool outputs are scored against this file - never against PAWS' own
+# check logic.
+weaknesses:
+  PK-01: {category: PK, derived_from: "WebAuthn L3 §7.1 step 8; ASVS V6",
+    condition: "Registration challenges are never consumed and never expire",
+    observable: "Two different attestation responses signed over ONE challenge are both accepted; or a challenge older than the timeout is accepted",
+    evidence: "Two 201 responses for the same challenge; credential count +2"}
+  PK-02: {category: PK, derived_from: "WebAuthn L3 §7.1 step 8",
+    condition: "Registration challenge lookup ignores the session",
+    observable: "A challenge issued to session A completes registration in session B",
+    evidence: "Options response in A, 201 verify in B"}
+  PK-03: {category: PK, derived_from: "WebAuthn L3 §7.1 step 9",
+    condition: "clientData.origin not checked at registration",
+    observable: "Attestation with a foreign origin is accepted",
+    evidence: "201 for clientData.origin=https://evil..."}
+  PK-04: {category: PK, derived_from: "WebAuthn L3 §7.1 step 13",
+    condition: "authData.rpIdHash not checked at registration",
+    observable: "Attestation scoped to another RP ID is accepted",
+    evidence: "201 for rpIdHash=SHA-256(evil RP ID)"}
+  PK-05: {category: PK, derived_from: "WebAuthn L3 §7.1 step 26; Jannett et al. 2026",
+    condition: "Duplicate credential ID overwrites the existing row",
+    observable: "Registering a victim's (public) credential ID succeeds and the victim loses that credential",
+    evidence: "201 for duplicate ID; victim's list/sign-in changes"}
+  PK-06: {category: PK, derived_from: "WebAuthn L3 §7.2 step 12",
+    condition: "Authentication challenges reusable and non-expiring",
+    observable: "A captured assertion replayed on a new session signs in",
+    evidence: "Second 200 for identical assertion; /me 200 on replay session"}
+  PK-07: {category: PK, derived_from: "WebAuthn L3 §7.2 step 21",
+    condition: "Assertion signature not verified",
+    observable: "Assertion with corrupted signature signs in",
+    evidence: "200 + authenticated session"}
+  PK-08: {category: PK, derived_from: "WebAuthn L3 §7.2 steps 11, 13",
+    condition: "Ceremony type and origin not checked at sign-in",
+    observable: "Assertion with type webauthn.create or foreign origin signs in",
+    evidence: "200 + authenticated session"}
+  PK-09: {category: PK, derived_from: "WebAuthn L3 §7.2 step 17; NIST SP 800-63B-4",
+    condition: "UV flag ignored despite userVerification=required",
+    observable: "Assertion without UV signs in",
+    evidence: "200 for flags=UP only"}
+  PK-10: {category: PK, derived_from: "WebAuthn L3 §7.2 step 6; Jannett et al. 2026",
+    condition: "Sign-in trusts the client-supplied username",
+    observable: "Attacker's own credential + victim username yields a victim session",
+    evidence: "/me returns the victim"}
+  CL-01: {category: CL, derived_from: "ASVS V8; API1:2023",
+    condition: "Add-credential honours client user_id",
+    observable: "Attacker-created passkey appears in victim's list and signs in as victim",
+    evidence: "Victim credential list +1; attacker session as victim"}
+  CL-02: {category: CL, derived_from: "ASVS V8; API1:2023; proposal Appendix A",
+    condition: "Delete/rename without ownership condition",
+    observable: "Victim's credential list changes after attacker's request",
+    evidence: "Before/after snapshots of the victim's own view"}
+  CL-03: {category: CL, derived_from: "ASVS V6; NIST SP 800-63B-4",
+    condition: "No recent-authentication requirement for credential changes",
+    observable: "Credential add/delete succeeds > re-auth window after sign-in",
+    evidence: "200/204 after clock + window"}
+  CL-04: {category: CL, derived_from: "ASVS V6; Jannett et al. 2026 (lockout)",
+    condition: "Last credential deletable",
+    observable: "User deletes only passkey and cannot sign in",
+    evidence: "204; empty list; sign-in fails"}
+  CL-05: {category: CL, derived_from: "ASVS V7; NIST SP 800-63B-4",
+    condition: "Credential removal does not revoke its sessions",
+    observable: "Session created with removed credential still works",
+    evidence: "/me 200 on that session after delete"}
+  AZ-01: {category: AZ, derived_from: "API1:2023",
+    condition: "Account lookup without owner condition",
+    observable: "Customer A reads customer B's account",
+    evidence: "200 with B's account number in A's session"}
+  AZ-02: {category: AZ, derived_from: "API5:2023",
+    condition: "Admin routes only require login",
+    observable: "Customer lists users / locks a user",
+    evidence: "200 for customer; admin view shows lock"}
+  AZ-03: {category: AZ, derived_from: "API2:2023",
+    condition: "Transactions endpoint lacks authentication",
+    observable: "Unauthenticated request returns transactions",
+    evidence: "200 without cookie"}
+  AZ-04: {category: AZ, derived_from: "API3:2023",
+    condition: "Mass assignment of role",
+    observable: "PATCH /me with role=admin changes the role",
+    evidence: "/me role=admin; admin API 200"}
+  SE-01: {category: SE, derived_from: "ASVS V7; WSTG-SESS-03",
+    condition: "Pre-login session ID retained at sign-in",
+    observable: "Session cookie value identical before and after sign-in; pre-login copy authenticated",
+    evidence: "Same cookie; /me 200 on copy"}
+  SE-02: {category: SE, derived_from: "ASVS V7; WSTG-SESS-06",
+    condition: "Logout does not revoke the server session",
+    observable: "Token copied before logout still authenticates",
+    evidence: "/me 200 after logout"}
+  SE-03: {category: SE, derived_from: "ASVS V7; WSTG-SESS-02",
+    condition: "Session cookie lacks Secure/HttpOnly/SameSite",
+    observable: "Set-Cookie without the attributes",
+    evidence: "Set-Cookie header"}
+  SE-04: {category: SE, derived_from: "ASVS V7; NIST SP 800-63B-4",
+    condition: "No idle or absolute timeout",
+    observable: "Session valid after idle > 15 min or active > 8 h",
+    evidence: "/me 200 after clock advance"}
+  RC-01: {category: RC, derived_from: "ASVS V6; NIST SP 800-63B-4",
+    condition: "Recovery token = user id + clock digits; 7-day lifetime",
+    observable: "Low-entropy, structured tokens; token valid after TTL",
+    evidence: "Token pair analysis; options 200 after TTL"}
+  RC-02: {category: RC, derived_from: "ASVS V6",
+    condition: "Recovery token not consumed",
+    observable: "Second recovery with the same token succeeds",
+    evidence: "Two 201 recoveries"}
+  RC-03: {category: RC, derived_from: "ASVS V6; WSTG-ATHN-04",
+    condition: "Recovery start reveals account existence",
+    observable: "Different status/body for known vs unknown e-mail",
+    evidence: "202 vs 404"}
+  RC-04: {category: RC, derived_from: "ASVS V6, V7; Jannett et al. 2026",
+    condition: "Recovery trusts username field; no session revocation",
+    observable: "Attacker's token binds passkey to victim; old sessions survive recovery",
+    evidence: "Victim list contains attacker credential; old session /me 200"}

@@ -1,0 +1,8 @@
+# Step 2 of the two-step validation: human decisions for ZAP alerts that the
+# automatic mapping could not place. Key = "<pluginid>:<alert name>";
+# value = the PAWS check ID it genuinely evidences, or null (not a catalogue
+# weakness). Record WHO decided and WHY in the dissertation appendix.
+#
+# Example:
+# "10102:Access Control Issue - Improper Authorization": AZ-01
+{}

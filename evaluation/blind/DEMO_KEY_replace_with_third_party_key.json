@@ -1,0 +1,39 @@
+{
+  "fernet_key": "6dNq7ZubAqBBTyP8GPeNVBpAHxDlF2OYD3deWa1y914=",
+  "variants": {
+    "BLIND-1": {
+      "salt": "ccc63b07f65cfd5156550531cd884d3e",
+      "flags": []
+    },
+    "BLIND-2": {
+      "salt": "51addeff840b779cf18d8ea209c3f2cc",
+      "flags": [
+        "PK-01",
+        "SE-04"
+      ]
+    },
+    "BLIND-3": {
+      "salt": "0bdbfe74c68ef474e10126f28efd13a7",
+      "flags": [
+        "AZ-01",
+        "CL-05",
+        "SE-03"
+      ]
+    },
+    "BLIND-4": {
+      "salt": "9857193c11717d6b29be25c5c4a43dff",
+      "flags": [
+        "PK-07",
+        "PK-09"
+      ]
+    },
+    "BLIND-5": {
+      "salt": "cd1912add7ee4e7b6243294298ccf8a5",
+      "flags": [
+        "AZ-03",
+        "CL-03",
+        "PK-02"
+      ]
+    }
+  }
+}
